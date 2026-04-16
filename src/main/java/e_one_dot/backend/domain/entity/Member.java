@@ -14,12 +14,8 @@ public class Member extends BaseEntity{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "member_id")
-    private Long id;
+    private Long member_id;
 
-    private String name;
     private String email;
-    private String username;
-    private String password;
     private String role;
 }
