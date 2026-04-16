@@ -1,7 +1,7 @@
 ---
 name: "\U0001F41B Bug"
 about: 버그 해결
-title: ''
+title: "\U0001F41B [Bug]"
 labels: ''
 assignees: ''
 
