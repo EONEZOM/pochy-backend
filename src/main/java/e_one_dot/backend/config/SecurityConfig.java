@@ -11,15 +11,16 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    // HttpSecurity는 서버가 켜지는 동시에 준비되는 객체다
+    // http 객체 안에 .csrf등의 메서드를 사용한다
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // 테스트를 위해 CSRF 비활성화
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/magic-link", "/api/auth/verify-magic-link", "/error").permitAll() //
-                        // 인증
-                        // 없이 허용
-                        .anyRequest().authenticated() // 그 외 요청은 인증 필요
+                .csrf(csrf -> csrf.disable()) // 테스트를 위해 방어 체계(CSRF) 비활성화
+                .authorizeHttpRequests(auth -> auth // 어떤 URL을 열고 닫을지 설정
+                        // 해당하는 링크들은 보안 검사 X. 나머지는 검사 O
+                        .requestMatchers("/api/auth/magic-link", "/api/auth/verify-magic-link", "/error").permitAll()
+                        .anyRequest().authenticated() // 그 외 요청은 인증 필요하다고 하는 부분임
                 );
 
         return http.build();
