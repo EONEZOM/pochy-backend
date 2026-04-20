@@ -2,7 +2,6 @@ package e_one_dot.backend.controller;
 
 import e_one_dot.backend.service.MagicLinkService;
 import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
