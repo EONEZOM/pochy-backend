@@ -1,0 +1,7 @@
+# 도커 빌드 대상에서 제외
+build
+.gradle
+.idea
+.git
+.DS_Store
+.env
