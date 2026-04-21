@@ -1,4 +1,4 @@
-/*
+
 package e_one_dot.backend.config;
 
 import io.jsonwebtoken.Claims;
@@ -8,8 +8,10 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.Date;
 
 @Component
@@ -35,10 +37,13 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    */
-/*public Authentication getAuthentication(String token){
-        return new UsernamePasswordAuthenticationToken()
-    }*//*
+
+    public Authentication getAuthentication(String token){
+            String memberEmail = this.getMemberPK(token);
+
+            return new UsernamePasswordAuthenticationToken(memberEmail, "",
+                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+        }
 
 
     // 토큰에서 회원 구분 정보 추출
@@ -56,4 +61,4 @@ public class JwtTokenProvider {
         }
     }
 }
-*/
+

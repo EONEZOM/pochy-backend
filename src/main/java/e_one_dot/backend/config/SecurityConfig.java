@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -14,14 +15,16 @@ public class SecurityConfig {
     // HttpSecurity는 서버가 켜지는 동시에 준비되는 객체다
     // http 객체 안에 .csrf등의 메서드를 사용한다
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtTokenProvider jwtTokenProvider) throws Exception {
         http
                 .csrf(csrf -> csrf.disable()) // 테스트를 위해 방어 체계(CSRF) 비활성화
                 .authorizeHttpRequests(auth -> auth // 어떤 URL을 열고 닫을지 설정
                         // 해당하는 링크들은 보안 검사 X. 나머지는 검사 O
-                        .requestMatchers("/api/auth/magic-link", "/api/auth/verify-magic-link", "/error").permitAll()
+                        .requestMatchers("/**","/api/auth/magic-link", "/api/auth/verify-magic-link", "/error").permitAll()
                         .anyRequest().authenticated() // 그 외 요청은 인증 필요하다고 하는 부분임
-                );
+                )
+                .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

@@ -26,7 +26,7 @@ public class LoginController {
         return ResponseEntity.ok("매직 링크가 발송되었습니다."); //ok() : 200으로 처리 후 파라미터로 body 메시지 전달
     }
 
-    // 메일 인증 후 토큰 저장
+    // 쿠키에 로그인 토큰 저장
     @GetMapping("/verify-magic-link")
     public ResponseEntity<String> verifyMagicLink(@RequestParam String token, HttpServletResponse response){
         // 서비스 호출하여 이메일 추출

@@ -1,5 +1,7 @@
 package e_one_dot.backend.service;
 
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -78,13 +80,13 @@ public class MagicLinkService {
             // type이 MAGIC_LINK가 아닐 경우 잘못된 토큰임
             String type = claims.get("type", String.class);
             if (!"MAGIC_LINK".equals(type)) {
-                throw new RuntimeException("잘못된 토큰 타입입니다.");
+                throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
             }
 
             // 토큰의 주인(이메일) 반환
             return claims.getSubject();
         } catch (Exception e) {
-            throw new RuntimeException("유효하지 않거나 만료된 링크입니다.");
+            throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
         }
     }
 }
