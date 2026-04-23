@@ -32,6 +32,9 @@ public enum ErrorCode {
     MEMBER_REDIS_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "MEMBER4041", "Redis에서 토큰을 찾을 수 없습니다."),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "MEMBER4042", "회원이 존재하지 않습니다."),
 
+    //S3 관련
+    S3_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "S3500", "S3 서버 에러"),
+    S3_INVALID_FILE(HttpStatus.BAD_REQUEST, "S34001", "잘못된 이미지 파일입니다.")
 
     ;
 

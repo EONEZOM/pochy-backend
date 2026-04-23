@@ -1,0 +1,87 @@
+package e_one_dot.backend.service;
+
+import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.domain.entity.WishCosmetics;
+import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
+import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
+import e_one_dot.backend.service.s3.S3UtilService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class WishCosmeticsService {
+    private final S3UtilService s3UtilService;
+    private final WishCosmeticsTxService wishCosmeticsTxService;
+
+    /**
+     * 위시 화장품 (여러 개) 저장
+     */
+    public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmetics(Member member, List<MultipartFile> productImages, List<MultipartFile> captureImages, List<WishCosmeticsRequest.CreateDetailDto> request) {
+
+        //이미지 업로드, url 반환
+        List<String> productImagesUrls = getProductImagesUrl(productImages);
+        List<String> captureImagesUrls = getCaptureImagesUrl(captureImages);
+
+        //여러 요청을 각 각 WishCosmetics타입으로 변환해서 리스트로 만들기
+        List<WishCosmetics> wishCosmeticsList =
+                IntStream.range(0, request.size())
+                        .mapToObj(i -> {
+                            var wish = request.get(i);
+
+                            return WishCosmetics.builder()
+                                    .name(wish.getName())
+                                    .brand(wish.getBrand())
+                                    .memo(wish.getMemo())
+                                    .category(wish.getCategory())
+                                    .feature(wish.getFeature())
+                                    .price(wish.getPrice())
+                                    .member(member)
+                                    .imgUrl(productImagesUrls.get(i))
+                                    .captureUrl(captureImagesUrls.get(i))
+                                    .build();
+                        })
+                        .toList();
+
+        //DB에 wishCosmetics 리스트를 모두 저장 -> 트랜잭션 분리
+        return wishCosmeticsTxService.saveWishCosmeticsList(wishCosmeticsList).stream()
+                .map(wishCosmetics -> WishCosmeticsResponse.CreateDetailDto.builder()
+                .wishCosmeticsId(wishCosmetics.getId())
+                .productImageUrl(wishCosmetics.getImgUrl())
+                .captureImageUrl(wishCosmetics.getCaptureUrl())
+                .build()).toList();
+    }
+
+    //S3에 상품 이미지 병렬 업로드
+    private List<String> getProductImagesUrl(List<MultipartFile> productImages) {
+        return IntStream.range(0, productImages.size())
+                .parallel()
+                .mapToObj(i -> {
+                    MultipartFile file = productImages.get(i);
+                    return Map.entry(i, s3UtilService.upload(file, "product_img"));
+                })
+                .sorted(Map.Entry.comparingByKey()) // 인덱스 기준 정렬
+                .map(Map.Entry::getValue)
+                .toList();
+    }
+
+    //S3에 캡처 이미지 병렬 업로드
+    private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages) {
+        return IntStream.range(0, captureImages.size())
+                .parallel()
+                .mapToObj(i -> {
+                    MultipartFile file = captureImages.get(i);
+                    return Map.entry(i, s3UtilService.upload(file, "capture_img"));
+                })
+                .sorted(Map.Entry.comparingByKey()) // 인덱스 기준 정렬
+                .map(Map.Entry::getValue)
+                .toList();
+    }
+}
