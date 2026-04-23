@@ -9,11 +9,13 @@ import e_one_dot.backend.domain.enums.Role;
 import e_one_dot.backend.dto.MemberAuthResponse;
 import e_one_dot.backend.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MemberService {
     private final MemberRepository memberRepository;
     private final JwtTokenProvider jwtTokenProvider;
@@ -21,6 +23,7 @@ public class MemberService {
 
     @Transactional
     public MemberAuthResponse verifyAndRegister(String token) {
+        log.info("검증 시도하는 토큰: {}", token);
         // JWT에서 이메일 추출(유효성 검증 포함)
         if(!jwtTokenProvider.validateToken(token)){
             throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
