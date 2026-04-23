@@ -82,7 +82,13 @@ public class LoginController {
 
     // 쿠키에 담긴 REFRESH_TOKEN을 들고 서버에 '새 엑세스 토큰'을 요청하기 위함
     @PostMapping("/reissue")
-    public ApiResponseDTO reissue(@CookieValue(name = "REFRESH_TOKEN") String refreshToken, HttpServletResponse response){
+    public ApiResponseDTO reissue(@CookieValue(name = "REFRESH_TOKEN", required = false) String refreshToken,
+                                  HttpServletResponse response){
+
+        if (refreshToken == null) {
+            throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
+        }
+
         // Refresh Token 유효성 검증 (JwtTokenprovider 활용)
         if (!jwtTokenProvider.validateToken(refreshToken)) {
             throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
@@ -108,6 +114,36 @@ public class LoginController {
         response.addCookie(accessCookie);
 
         return ApiResponseDTO.onSuccess("토큰이 재발급되었습니다.");
+    }
+
+    @PostMapping("/logout")
+    public ApiResponseDTO logout(HttpServletResponse response) {
+        // 1. 현재 로그인된 사용자의 정보를 SecurityContext에서 가져옴
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (principal instanceof String email) {
+            // 2. Redis에서 해당 사용자의 Refresh Token 삭제
+            // refreshTokenService에 delete 메서드를 추가해야 합니다 (아래 2번 참고)
+            refreshTokenService.deleteRefreshToken(email);
+        }
+
+        // 3. 클라이언트 쿠키 삭제 (MaxAge를 0으로 설정하여 만료시킴)
+        deleteCookie(response, "ACCESS_TOKEN");
+        deleteCookie(response, "REFRESH_TOKEN");
+
+        // 4. SecurityContext 초기화
+        SecurityContextHolder.clearContext();
+
+        return ApiResponseDTO.onSuccess("로그아웃 되었습니다.");
+    }
+
+    // 쿠키 삭제를 위한 헬퍼 메서드
+    private void deleteCookie(HttpServletResponse response, String name) {
+        Cookie cookie = new Cookie(name, null);
+        cookie.setPath("/");
+        cookie.setMaxAge(0); // 즉시 만료
+        cookie.setHttpOnly(true);
+        response.addCookie(cookie);
     }
 
 }

@@ -20,4 +20,8 @@ public class RefreshTokenService {
     public String getRefreshToken(String memberId) {
         return redisTemplate.opsForValue().get(memberId);
     }
+
+    public void deleteRefreshToken(String memberId) {
+        redisTemplate.delete(memberId);
+    }
 }
