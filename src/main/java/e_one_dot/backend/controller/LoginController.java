@@ -47,7 +47,7 @@ public class LoginController {
         cookie.setHttpOnly(true); // JS에서 접근 불가
         cookie.setSecure(true); // HTTPS에서만 전송
         cookie.setPath("/"); // 모든 경로에서 쿠키 사용
-        cookie.setMaxAge(60 * 60 * 168); // 쿠키 유효기간은 일주일
+        cookie.setMaxAge(60 * 60 * 1); // 쿠키 유효시간은 1시간
         // 응답에 쿠키 추가
         response.addCookie(cookie);
 
