@@ -1,7 +1,6 @@
 package e_one_dot.backend.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -10,13 +9,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-public class NicknameNoun extends BaseEntity {
+public class NicknameNoun {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "nickname_noun_id")
-    private Long id;
+    private Long nickname_noun_id;
 
-    private String noun;
+    private String word;
 }
