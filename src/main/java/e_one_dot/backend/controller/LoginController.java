@@ -1,9 +1,13 @@
 package e_one_dot.backend.controller;
 
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
+import e_one_dot.backend.config.JwtTokenProvider;
 import e_one_dot.backend.dto.MemberAuthResponse;
 import e_one_dot.backend.service.MagicLinkService;
 import e_one_dot.backend.service.MemberService;
+import e_one_dot.backend.service.RefreshTokenService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +26,8 @@ public class LoginController {
 
     private final MagicLinkService magicLinkService;
     private final MemberService memberService;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final RefreshTokenService refreshTokenService;
 
     // ResponseEntity는 HTTP 응답(Response)의 세 가지 핵심 요소를 개발자가 직접 설정할 수 있게 해주는 클래스
     @PostMapping("/magic-link")
@@ -43,13 +49,20 @@ public class LoginController {
         MemberAuthResponse authResponse = memberService.verifyAndRegister(token);
 
         // 쿠키에 서비스용 토큰 저장
-        Cookie cookie = new Cookie("ACCESS_TOKEN", authResponse.getAccessToken());
-        cookie.setHttpOnly(true); // JS에서 접근 불가
-        cookie.setSecure(true); // HTTPS에서만 전송
-        cookie.setPath("/"); // 모든 경로에서 쿠키 사용
-        cookie.setMaxAge(60 * 60 * 1); // 쿠키 유효시간은 1시간
+        Cookie accessCookie = new Cookie("ACCESS_TOKEN", authResponse.getAccessToken());
+        accessCookie.setHttpOnly(true); // JS에서 접근 불가
+        accessCookie.setSecure(true); // HTTPS에서만 전송
+        accessCookie.setPath("/"); // 모든 경로에서 쿠키 사용
+        accessCookie.setMaxAge(60 * 60 * 1); // 쿠키 유효시간은 1시간
         // 응답에 쿠키 추가
-        response.addCookie(cookie);
+        response.addCookie(accessCookie);
+
+        Cookie refreshCookie = new Cookie("REFRESH_TOKEN", authResponse.getRefreshToken());
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(true);
+        refreshCookie.setPath("/");
+        refreshCookie.setMaxAge(60 * 60 * 24 * 30); // 30일
+        response.addCookie(refreshCookie);
 
         // 인증 객체 생성 및 SecurityContext 등록 (현재 요청 스레드에서 로그인 상태 유지)
         // GUEST인지 USER인지에 따라 권한을 유동적으로 부여하는 것이 좋다.
@@ -67,5 +80,34 @@ public class LoginController {
         return ApiResponseDTO.onSuccess(authResponse);
     }
 
+    // 쿠키에 담긴 REFRESH_TOKEN을 들고 서버에 '새 엑세스 토큰'을 요청하기 위함
+    @PostMapping("/reissue")
+    public ApiResponseDTO reissue(@CookieValue(name = "REFRESH_TOKEN") String refreshToken, HttpServletResponse response){
+        // Refresh Token 유효성 검증 (JwtTokenprovider 활용)
+        if (!jwtTokenProvider.validateToken(refreshToken)) {
+            throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
+        }
+
+        // 토큰에서 이메일 추출
+        String email = jwtTokenProvider.getMemberPK(refreshToken);
+
+        // Redis에 저장된 토큰과 일치하는지 확인
+        String savedToken = refreshTokenService.getRefreshToken(email);
+        if (savedToken == null || !savedToken.equals(refreshToken)) {
+            throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
+        }
+
+        // 새로운 Access Token 생성
+        String newAccessToken = jwtTokenProvider.createToken(email);
+
+        // 새로운 Access Token을 쿠키에 갱신
+        Cookie accessCookie = new Cookie("ACCESS_TOKEN", newAccessToken);
+        accessCookie.setHttpOnly(true);
+        accessCookie.setPath("/");
+        accessCookie.setMaxAge(60 * 60);
+        response.addCookie(accessCookie);
+
+        return ApiResponseDTO.onSuccess("토큰이 재발급되었습니다.");
+    }
 
 }

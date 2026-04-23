@@ -27,7 +27,8 @@ public class JwtTokenProvider {
     private String secretKey;
 
     // 토큰 유효 시간 = 30분
-    private long tokenValidTime = 30 * 60 * 1000L;
+    private long accessTokenValidTime = 30 * 60 * 1000L;
+    private long refreshTokenValidTime = 30 * 24 * 60 * 1000L;
 
     private Key getSigningKey() {
         byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
@@ -42,11 +43,21 @@ public class JwtTokenProvider {
         return Jwts.builder()
                 .setClaims(claims) // 정보 저장
                 .setIssuedAt(now) // 토큰 발행 시간 정보
-                .setExpiration(new Date(now.getTime() + tokenValidTime)) // 만료 시간
+                .setExpiration(new Date(now.getTime() + accessTokenValidTime)) // 만료 시간
                 .signWith(SignatureAlgorithm.HS256, getSigningKey())  // 암호화 알고리즘과 비밀키
                 .compact();
     }
 
+    public String createRefreshToken(String memberPk) {
+        Claims claims = Jwts.claims().setSubject(memberPk);
+        Date now = new Date();
+        return Jwts.builder()
+                .setClaims(claims)
+                .setIssuedAt(now)
+                .setExpiration(new Date(now.getTime() + refreshTokenValidTime))
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
 
     public Authentication getAuthentication(String token){
             String memberEmail = this.getMemberPK(token);

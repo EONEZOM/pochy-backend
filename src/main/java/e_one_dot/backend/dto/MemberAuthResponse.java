@@ -12,5 +12,6 @@ public class MemberAuthResponse {
     private String email;
     private String nickname;
     private String accessToken; // 로그인 처리를 위한 토큰
+    private String refreshToken; // 로그인 처리를 위한 토큰
     private boolean isNewMember; // 신규 유저인지 판별 (프론트에서 닉네임창 띄울지 결정)
 }

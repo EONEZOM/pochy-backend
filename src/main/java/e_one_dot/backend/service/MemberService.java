@@ -20,6 +20,7 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final NicknameService nicknameService;
+    private final RefreshTokenService refreshTokenService;
 
     @Transactional
     public MemberAuthResponse verifyAndRegister(String token) {
@@ -51,12 +52,18 @@ public class MemberService {
 
         // 서비스용 실제 Access Token 생성 (로그인 처리)
         String accessToken = jwtTokenProvider.createToken(member.getEmail());
+        String refreshToken = jwtTokenProvider.createRefreshToken(member.getEmail());
+
+        // Redis에 리프레시 토큰 저장 (30일)
+        refreshTokenService.saveRefreshToken(member.getEmail(), refreshToken, 30);
 
         return MemberAuthResponse.builder()
                 .email(member.getEmail())
                 .nickname(member.getNickname())
                 .isNewMember(isNew[0]) // 여기서 구분
-                .accessToken(accessToken).build();
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .build();
     }
 
     @Transactional
