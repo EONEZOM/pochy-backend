@@ -1,5 +1,6 @@
 package e_one_dot.backend.controller;
 
+import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.service.MagicLinkService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,14 +22,14 @@ public class LoginController {
 
     // ResponseEntity는 HTTP 응답(Response)의 세 가지 핵심 요소를 개발자가 직접 설정할 수 있게 해주는 클래스
     @PostMapping("/magic-link")
-    public ResponseEntity<String> requestMagicLink(@RequestParam String email){
+    public ApiResponseDTO requestMagicLink(@RequestParam String email){
         magicLinkService.sendMagicLink(email);
-        return ResponseEntity.ok("매직 링크가 발송되었습니다."); //ok() : 200으로 처리 후 파라미터로 body 메시지 전달
+        return ApiResponseDTO.onSuccess("매직 링크가 발송되었습니다."); //ok() : 200으로 처리 후 파라미터로 body 메시지 전달
     }
 
     // 쿠키에 로그인 토큰 저장
     @GetMapping("/verify-magic-link")
-    public ResponseEntity<String> verifyMagicLink(@RequestParam String token, HttpServletResponse response){
+    public ApiResponseDTO verifyMagicLink(@RequestParam String token, HttpServletResponse response){
         // 서비스 호출하여 이메일 추출
         String email = magicLinkService.verifyMagicLink(token);
 
@@ -55,8 +56,6 @@ public class LoginController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         // 인증 완료 메시지 출력 -> 서비스 홈페이지로 리다이렉트(쿠키에 토큰값을 저장)
-        return ResponseEntity.ok(email + "님, 인증에 성공했습니다. 이제 로그인 상태입니다.");
+        return ApiResponseDTO.onSuccess(email + "님 인증 완료됐습니다");
     }
-
-
 }
