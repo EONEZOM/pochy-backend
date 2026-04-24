@@ -26,6 +26,7 @@ public class WishCosmeticsResponse {
         private String brand;
         private String productName;
         private String category;
+        private String subCategory;
         private String productImageUrl;
     }
 }

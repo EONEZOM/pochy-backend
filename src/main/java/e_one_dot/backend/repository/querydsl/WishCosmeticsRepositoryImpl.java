@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.SliceImpl;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,19 +22,48 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public Slice<WishCosmetics> search(Member member, String keyword, Integer minPrice, Integer maxPrice, Long lastId, Pageable pageable) {
+    public Slice<WishCosmetics> search(
+            Member member,
+            String keyword,
+            String category,
+            String subCategory,
+            Integer minPrice,
+            Integer maxPrice,
+            Long lastId,
+            Pageable pageable
+    ) {
+
         QWishCosmetics wc = QWishCosmetics.wishCosmetics;
 
         BooleanBuilder builder = new BooleanBuilder();
 
+        // 회원 조건
         builder.and(wc.member.eq(member));
 
-        // 검색어
+        // keyword 검색 (OR 조건)
         if (keyword != null && !keyword.isEmpty()) {
-            builder.and(wc.name.containsIgnoreCase(keyword));
+            builder.and(
+                    wc.name.containsIgnoreCase(keyword)
+                            .or(wc.brand.containsIgnoreCase(keyword))
+                            .or(wc.category.containsIgnoreCase(keyword))
+                            .or(wc.subCategory.containsIgnoreCase(keyword))
+                            .or(wc.feature.containsIgnoreCase(keyword))
+                            .or(wc.memo.containsIgnoreCase(keyword))
+                            // price는 숫자라 문자열 변환 필요
+                            .or(wc.price.stringValue().startsWith(keyword))  //like 'keyword%' 가격은 앞에서부터 스캔 가능
+            );
         }
 
-        // 가격
+        // 카테고리
+        if (category != null && !category.isEmpty()) {
+            builder.and(wc.category.eq(category));
+        }
+
+        if (subCategory != null && !subCategory.isEmpty()) {
+            builder.and(wc.subCategory.eq(subCategory));
+        }
+
+        // 가격 필터
         if (minPrice != null) {
             builder.and(wc.price.goe(minPrice));
         }
@@ -42,7 +72,7 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
             builder.and(wc.price.loe(maxPrice));
         }
 
-        // 커서
+        // 커서 기반 (정렬 방향에 따라 다름)
         if (lastId != null) {
             if (isDesc(pageable)) {
                 builder.and(wc.id.lt(lastId));
@@ -61,7 +91,7 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
         return toSlice(content, pageable);
     }
 
-    //Slice 생성
+    // Slice 변환
     private Slice<WishCosmetics> toSlice(List<WishCosmetics> content, Pageable pageable) {
 
         boolean hasNext = false;
@@ -74,15 +104,21 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
         return new SliceImpl<>(content, pageable, hasNext);
     }
 
+    // 정렬 처리
     private OrderSpecifier<?>[] getOrder(Pageable pageable) {
         QWishCosmetics wc = QWishCosmetics.wishCosmetics;
 
         return pageable.getSort().stream()
-                .map(order -> order.isAscending() ? wc.id.asc() : wc.id.desc())
+                .map(order -> order.isAscending()
+                        ? wc.id.asc()
+                        : wc.id.desc()
+                )
                 .toArray(OrderSpecifier[]::new);
     }
 
+    // 정렬 방향 체크
     private boolean isDesc(Pageable pageable) {
-        return pageable.getSort().getOrderFor("id").isDescending();
+        Sort.Order order = pageable.getSort().getOrderFor("id");
+        return order == null || order.isDescending(); // 기본값: 최신순(desc)
     }
 }

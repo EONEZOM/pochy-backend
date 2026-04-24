@@ -46,12 +46,14 @@ public class WishCosmeticsController {
     public ApiResponseDTO<Slice<WishCosmeticsResponse.ReadListDto>> readWishCosmeticsList(
             @RequestParam Long memberId,
             @RequestParam(required = false) String keyword,  //검색 키워드
+            @RequestParam(required = false) String category,  //대분류
+            @RequestParam(required = false) String subCategory,  //소분류
             @RequestParam(required = false) Integer minPrice,  //가격 필터링 - 최소 가격
             @RequestParam(required = false) Integer maxPrice,  //최대 가격
-            @RequestParam Long lastId,  //커서 기반 조회
+            @RequestParam(required = false) Long lastId,  //커서 기반 조회
             Pageable pageable) {
         Member member = memberRepository.findById(/*Long.valueOf(auth.getName())*/ memberId)
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
-        return ApiResponseDTO.onSuccess(wishCosmeticsService.readList(member, keyword, minPrice, maxPrice, lastId, pageable));
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.readList(member, keyword, category, subCategory, minPrice, maxPrice, lastId, pageable));
     }
 }

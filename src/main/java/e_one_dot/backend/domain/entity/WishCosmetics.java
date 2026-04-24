@@ -24,6 +24,8 @@ public class WishCosmetics extends BaseEntity {
 
     private String category;
 
+    private String subCategory;
+
     private int price;
 
     @Column(columnDefinition = "TEXT")

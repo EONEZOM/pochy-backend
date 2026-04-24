@@ -12,6 +12,8 @@ public interface WishCosmeticsCustomRepository {
     Slice<WishCosmetics> search(
             Member member,
             String keyword,
+            String category,
+            String subCategory,
             Integer minPrice,
             Integer maxPrice,
             Long lastId,
