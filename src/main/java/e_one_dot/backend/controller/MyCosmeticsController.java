@@ -8,10 +8,7 @@ import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.MyCosmeticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -40,4 +37,13 @@ public class MyCosmeticsController {
         return ApiResponseDTO.onSuccess(savedId);
     }
 
+    @GetMapping("/wish-cosmetics")
+    public ApiResponseDTO getMyCosmetics(@AuthenticationPrincipal String email) {
+        Member member = memberService.findByEmail(email);
+
+        // 서비스에서 해당 멤버의 화장품 DTO 리스트를 가져옴
+        var responseList = myCosmeticsService.getMyCosmetics(member);
+
+        return ApiResponseDTO.onSuccess(responseList);
+    }
 }
