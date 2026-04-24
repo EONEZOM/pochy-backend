@@ -2,6 +2,7 @@ package e_one_dot.backend.config;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = null;//request.getHeader("Authorization");
 
         // 헤더 대신 쿠키에서 ACCESS_TOKEN 찾기
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
 
+                System.out.println("찾은 쿠키 이름 : " + cookie.getName());
+
+                if ("ACCESS_TOKEN".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        } else {
+            System.out.println("쿠키가 아예 없습니다!!!!!!!!!!!!!!!!!!");
+        }
+        // 토큰이 존재하고 검증에 통과하면 인증 정보 저장
+        if(token != null && jwtTokenProvider.validateToken(token)) {
+            Authentication auth = jwtTokenProvider.getAuthentication(token);
+            SecurityContextHolder.getContext().setAuthentication(auth);
+        }
 
         // 2. Bearer 로 시작하는지 확인하고 실제 토큰만 추출
         /*if (token != null && token.startsWith("Bearer ")) {
