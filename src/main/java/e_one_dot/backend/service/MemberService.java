@@ -16,7 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional(readOnly = true)
 public class MemberService {
+
     private final MemberRepository memberRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final NicknameService nicknameService;
@@ -26,7 +28,7 @@ public class MemberService {
     public MemberAuthResponse verifyAndRegister(String token) {
         log.info("검증 시도하는 토큰: {}", token);
         // JWT에서 이메일 추출(유효성 검증 포함)
-        if(!jwtTokenProvider.validateToken(token)){
+        if (!jwtTokenProvider.validateToken(token)) {
             throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
         }
 
@@ -46,7 +48,7 @@ public class MemberService {
                             .email(email)
                             .nickname(nickname)
                             .role(Role.GUEST)
-                                    .joinType(JoinType.GENERAL)
+                            .joinType(JoinType.GENERAL)
                             .build());
                 });
 
@@ -56,6 +58,7 @@ public class MemberService {
 
         // Redis에 리프레시 토큰 저장 (30일)
         refreshTokenService.saveRefreshToken(member.getEmail(), refreshToken, 30);
+
 
         return MemberAuthResponse.builder()
                 .email(member.getEmail())
@@ -82,5 +85,10 @@ public class MemberService {
         if (member.getRole() == Role.GUEST) {
             member.setRole(Role.USER);
         }
+    }
+
+    // 이메일로 회원 엔티티를 찾아주는 메서드
+    public Member findByEmail(String email) {
+        return memberRepository.findByEmail(email).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
     }
 }
