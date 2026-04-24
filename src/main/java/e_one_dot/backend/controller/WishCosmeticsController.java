@@ -9,6 +9,8 @@ import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
 import e_one_dot.backend.repository.MemberRepository;
 import e_one_dot.backend.service.WishCosmeticsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,5 +37,21 @@ public class WishCosmeticsController {
         Member member = memberRepository.findById(/*Long.valueOf(auth.getName())*/ memberId)
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
         return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmetics(member, productImages, captureImages, request));
+    }
+
+    /**
+     * 위시 화장품 목록 조회
+     */
+    @GetMapping
+    public ApiResponseDTO<Slice<WishCosmeticsResponse.ReadListDto>> readWishCosmeticsList(
+            @RequestParam Long memberId,
+            @RequestParam(required = false) String keyword,  //검색 키워드
+            @RequestParam(required = false) Integer minPrice,  //가격 필터링 - 최소 가격
+            @RequestParam(required = false) Integer maxPrice,  //최대 가격
+            @RequestParam Long lastId,  //커서 기반 조회
+            Pageable pageable) {
+        Member member = memberRepository.findById(/*Long.valueOf(auth.getName())*/ memberId)
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.readList(member, keyword, minPrice, maxPrice, lastId, pageable));
     }
 }

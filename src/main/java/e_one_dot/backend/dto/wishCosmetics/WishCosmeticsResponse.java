@@ -16,4 +16,16 @@ public class WishCosmeticsResponse {
         private String productImageUrl;
         private String captureImageUrl;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ReadListDto {
+        private Long wishCosmeticsId;
+        private String brand;
+        private String productName;
+        private String category;
+        private String productImageUrl;
+    }
 }

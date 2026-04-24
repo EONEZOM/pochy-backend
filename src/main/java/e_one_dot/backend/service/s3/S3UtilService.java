@@ -46,17 +46,10 @@ public class S3UtilService {
                     putObjectRequest,
                     RequestBody.fromInputStream(file.getInputStream(), file.getSize())
             );
-            return getPublicUrl(key);
+            return key;
         } catch (IOException e) {
             throw new BusinessBaseException(ErrorCode.S3_SERVER_ERROR);
         }
-    }
-
-    /**
-     * URL 생성
-     */
-    private String getPublicUrl(String key) {
-        return "https://" + bucket + ".s3.amazonaws.com/" + key;
     }
 
     /**

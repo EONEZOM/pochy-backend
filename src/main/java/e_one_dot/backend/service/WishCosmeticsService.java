@@ -4,8 +4,12 @@ import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.WishCosmetics;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
+import e_one_dot.backend.repository.WishCosmeticsRepository;
 import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,6 +24,10 @@ import java.util.stream.IntStream;
 public class WishCosmeticsService {
     private final S3UtilService s3UtilService;
     private final WishCosmeticsTxService wishCosmeticsTxService;
+    private final WishCosmeticsRepository wishCosmeticsRepository;
+
+    @Value("${aws.s3.bucket-name}")
+    private String bucket;
 
     /**
      * 위시 화장품 (여러 개) 저장
@@ -57,6 +65,30 @@ public class WishCosmeticsService {
                 .productImageUrl(wishCosmetics.getImgUrl())
                 .captureImageUrl(wishCosmetics.getCaptureUrl())
                 .build()).toList();
+    }
+
+    /**
+     * 위시 화장품 목록 조회
+     */
+    public Slice<WishCosmeticsResponse.ReadListDto> readList(Member member, String keyword, int minPrice, int maxPrice, Long lastId, Pageable pageable) {
+        Slice<WishCosmetics> slice = wishCosmeticsRepository.search(member, keyword, minPrice, maxPrice, lastId, pageable);
+
+        return slice.map(wishCosmetics ->
+                WishCosmeticsResponse.ReadListDto.builder()
+                        .wishCosmeticsId(wishCosmetics.getId())
+                        .brand(wishCosmetics.getBrand())
+                        .productName(wishCosmetics.getName())
+                        .category(wishCosmetics.getCategory())
+                        .productImageUrl(getPublicUrl(wishCosmetics.getImgUrl()))
+                        .build()
+        );
+    }
+
+    /**
+     * URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
+     */
+    private String getPublicUrl(String key) {
+        return "https://" + bucket + ".s3.amazonaws.com/" + key;
     }
 
     //S3에 상품 이미지 병렬 업로드
