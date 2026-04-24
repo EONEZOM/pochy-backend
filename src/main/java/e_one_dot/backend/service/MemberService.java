@@ -1,0 +1,86 @@
+package e_one_dot.backend.service;
+
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.config.JwtTokenProvider;
+import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.domain.enums.JoinType;
+import e_one_dot.backend.domain.enums.Role;
+import e_one_dot.backend.dto.MemberAuthResponse;
+import e_one_dot.backend.repository.MemberRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class MemberService {
+    private final MemberRepository memberRepository;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final NicknameService nicknameService;
+    private final RefreshTokenService refreshTokenService;
+
+    @Transactional
+    public MemberAuthResponse verifyAndRegister(String token) {
+        log.info("검증 시도하는 토큰: {}", token);
+        // JWT에서 이메일 추출(유효성 검증 포함)
+        if(!jwtTokenProvider.validateToken(token)){
+            throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
+        }
+
+        // 토큰에서 이메일(pk) 추출
+        String email = jwtTokenProvider.getMemberPK(token);
+
+        // 가입 여부 확인 및 처리
+        // flag를 사용하여 신규 가입자인지 판별
+        boolean[] isNew = {false};
+
+        // DB 저장 로직
+        Member member = memberRepository.findByEmail(email)
+                .orElseGet(() -> {
+                    isNew[0] = true; // 신규 가입임을 표시
+                    String nickname = nicknameService.generateRandomNickname();
+                    return memberRepository.save(Member.builder()
+                            .email(email)
+                            .nickname(nickname)
+                            .role(Role.GUEST)
+                                    .joinType(JoinType.GENERAL)
+                            .build());
+                });
+
+        // 서비스용 실제 Access Token 생성 (로그인 처리)
+        String accessToken = jwtTokenProvider.createToken(member.getEmail());
+        String refreshToken = jwtTokenProvider.createRefreshToken(member.getEmail());
+
+        // Redis에 리프레시 토큰 저장 (30일)
+        refreshTokenService.saveRefreshToken(member.getEmail(), refreshToken, 30);
+
+        return MemberAuthResponse.builder()
+                .email(member.getEmail())
+                .nickname(member.getNickname())
+                .isNewMember(isNew[0]) // 여기서 구분
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .build();
+    }
+
+    @Transactional
+    public void updateNickname(String email, String newNickname) {
+        // 닉네임 중복 체크
+        if (memberRepository.existsByNickname(newNickname)) {
+            throw new BusinessBaseException(ErrorCode.MEMBER_ALREADY_EXISTS);
+        }
+
+        Member member = memberRepository.findByEmail(email)
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+
+        member.setNickname(newNickname);
+
+        // 닉네임 설정 확인 후 GUEST -> USER로 변경
+        if (member.getRole() == Role.GUEST) {
+            member.setRole(Role.USER);
+        }
+    }
+}

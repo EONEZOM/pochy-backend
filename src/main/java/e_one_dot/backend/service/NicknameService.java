@@ -19,7 +19,7 @@ public class NicknameService {
         NicknameNoun randomNoun = nounRepository.findRandomNoun();
 
         // 자바 변수에 저장 및 조합
-        String nickname = randomAdj.getWord() + " " + randomNoun.getWord();
+        String nickname = randomAdj.getAdj() + " " + randomNoun.getNoun();
 
         return nickname;
     }
