@@ -19,8 +19,10 @@ public class WishCosmeticsRequest {
         private String name;
         private String brand;
         private String category;
+        private String subCategory;
         private int price;
         private String feature;
         private String memo;
+        private String productImageUrl;  //네이버 쇼핑몰 상품 사진은 url로 저장
     }
 }

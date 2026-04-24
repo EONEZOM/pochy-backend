@@ -13,8 +13,6 @@ public class WishCosmeticsResponse {
     @AllArgsConstructor
     public static class CreateDetailDto {
         private Long wishCosmeticsId;
-        private String productImageUrl;
-        private String captureImageUrl;
     }
 
     @Getter

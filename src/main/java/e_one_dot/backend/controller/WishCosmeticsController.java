@@ -31,12 +31,11 @@ public class WishCosmeticsController {
     @PostMapping
     public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmetics(
             /*Authentication auth*/@RequestPart Long memberId,
-                                   @RequestPart List<MultipartFile> productImages,
                                    @RequestPart List<MultipartFile> captureImages,
                                    @RequestPart List<WishCosmeticsRequest.CreateDetailDto> request) {
         Member member = memberRepository.findById(/*Long.valueOf(auth.getName())*/ memberId)
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
-        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmetics(member, productImages, captureImages, request));
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmetics(member, captureImages, request));
     }
 
     /**
