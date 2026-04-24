@@ -1,5 +1,8 @@
 package e_one_dot.backend.service;
 
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.WishCosmetics;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
@@ -81,6 +84,28 @@ public class WishCosmeticsService {
                         .productImageUrl(getPublicUrl(wishCosmetics.getImgUrl()))
                         .build()
         );
+    }
+
+    /**
+     * 위시 화장품 상세 조회
+     */
+    public WishCosmeticsResponse.ReadDetailDto readDetail(Member member, Long wishCosmeticsId) {
+        WishCosmetics wishCosmetics = wishCosmeticsRepository
+                .findByIdAndMember(wishCosmeticsId, member)  //보안상 멤버도 꼭 같이 확인!
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.WISH_COSMETICS_NOT_FOUND));
+
+        return WishCosmeticsResponse.ReadDetailDto.builder()
+                .wishCosmeticsId(wishCosmetics.getId())
+                .productName(wishCosmetics.getName())
+                .brand(wishCosmetics.getBrand())
+                .category(wishCosmetics.getCategory())
+                .subCategory(wishCosmetics.getSubCategory())
+                .price(wishCosmetics.getPrice())
+                .feature(wishCosmetics.getFeature())
+                .memo(wishCosmetics.getMemo())
+                .captureImageUrl(getPublicUrl(wishCosmetics.getCaptureUrl()))
+                .productImageUrl(wishCosmetics.getImgUrl())
+                .build();
     }
 
     /**

@@ -34,7 +34,11 @@ public enum ErrorCode {
 
     //S3 관련
     S3_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "S3500", "S3 서버 에러"),
-    S3_INVALID_FILE(HttpStatus.BAD_REQUEST, "S34001", "잘못된 이미지 파일입니다.")
+    S3_INVALID_FILE(HttpStatus.BAD_REQUEST, "S34001", "잘못된 이미지 파일입니다."),
+
+    //WishCosmetics
+    WISH_COSMETICS_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH404", "위시 화장품이 존재하지 않습니다."),
+
 
     ;
 

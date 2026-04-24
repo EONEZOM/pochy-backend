@@ -27,4 +27,21 @@ public class WishCosmeticsResponse {
         private String subCategory;
         private String productImageUrl;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ReadDetailDto {
+        private Long wishCosmeticsId;
+        private String productName;
+        private String brand;
+        private String category;
+        private String subCategory;
+        private String feature;
+        private String memo;
+        private int price;
+        private String productImageUrl;
+        private String captureImageUrl;
+    }
 }

@@ -8,8 +8,10 @@ import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface WishCosmeticsRepository extends JpaRepository<WishCosmetics, Long>, WishCosmeticsCustomRepository {
 
-    Slice<WishCosmetics> findByMember(Member member, Pageable pageable);
+    Optional<WishCosmetics> findByIdAndMember(Long id, Member member);
 }

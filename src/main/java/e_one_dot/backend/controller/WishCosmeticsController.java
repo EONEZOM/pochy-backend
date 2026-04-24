@@ -55,4 +55,14 @@ public class WishCosmeticsController {
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
         return ApiResponseDTO.onSuccess(wishCosmeticsService.readList(member, keyword, category, subCategory, minPrice, maxPrice, lastId, pageable));
     }
+
+    /**
+     * 위시 화장품 상세 조회
+     */
+    @GetMapping("/{wishCosmeticsId}")
+    public ApiResponseDTO<WishCosmeticsResponse.ReadDetailDto> readWishCosmeticsDetail(@PathVariable Long wishCosmeticsId, @RequestParam Long memberId) {
+        Member member = memberRepository.findById(/*Long.valueOf(auth.getName())*/ memberId)
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.readDetail(member, wishCosmeticsId));
+    }
 }
