@@ -28,7 +28,7 @@ public class JwtTokenProvider {
 
     // 토큰 유효 시간 = 30분
     private long accessTokenValidTime = 30 * 60 * 1000L;
-    private long refreshTokenValidTime = 30 * 24 * 60 * 1000L;
+    private long refreshTokenValidTime = 30 * 24 * 60 * 60 * 1000L;
 
     private Key getSigningKey() {
         byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
