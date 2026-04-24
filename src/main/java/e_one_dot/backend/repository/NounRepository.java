@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface NounRepository extends JpaRepository<NicknameNoun, Long> {
-    @Query (value = "SELECT * FROM Nickname_noun ORDER BY RAND() LIMIT 1", nativeQuery = true)
+    @Query (value = "SELECT * FROM NicknameNoun ORDER BY RAND() LIMIT 1", nativeQuery = true)
     NicknameNoun findRandomNoun();
 }
