@@ -36,7 +36,7 @@ public class MyCosmetics extends BaseEntity {
     private String imgUrl;
 
     @Column(columnDefinition = "TEXT")
-    private String CaptureUrl;
+    private String captureUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
