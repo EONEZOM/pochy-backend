@@ -71,8 +71,8 @@ public class WishCosmeticsService {
     /**
      * 위시 화장품 목록 조회
      */
-    public Slice<WishCosmeticsResponse.ReadListDto> readList(Member member, String keyword, String category, String subCategory, Integer minPrice, Integer maxPrice, Long lastId, Pageable pageable) {
-        Slice<WishCosmetics> slice = wishCosmeticsRepository.search(member, keyword, category, subCategory, minPrice, maxPrice, lastId, pageable);
+    public Slice<WishCosmeticsResponse.ReadListDto> readList(Member member, String keyword, String category, String subCategory, Integer minPrice, Integer maxPrice, Long lastId, Integer size, String sort) {
+        Slice<WishCosmetics> slice = wishCosmeticsRepository.search(member, keyword, category, subCategory, minPrice, maxPrice, lastId, size, sort);
 
         return slice.map(wishCosmetics ->
                 WishCosmeticsResponse.ReadListDto.builder()

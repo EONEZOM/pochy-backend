@@ -1,11 +1,16 @@
 
-package e_one_dot.backend.config;
+package e_one_dot.backend.common.auth;
 
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.repository.MemberRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,6 +25,7 @@ import java.util.Date;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class JwtTokenProvider {
 
     // 서버 시크릿 키
@@ -29,6 +35,7 @@ public class JwtTokenProvider {
     // 토큰 유효 시간 = 30분
     private long accessTokenValidTime = 30 * 60 * 1000L;
     private long refreshTokenValidTime = 30 * 24 * 60 * 60 * 1000L;
+    private final MemberRepository memberRepository;
 
     private Key getSigningKey() {
         byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
@@ -44,7 +51,7 @@ public class JwtTokenProvider {
                 .setClaims(claims) // 정보 저장
                 .setIssuedAt(now) // 토큰 발행 시간 정보
                 .setExpiration(new Date(now.getTime() + accessTokenValidTime)) // 만료 시간
-                .signWith(SignatureAlgorithm.HS256, getSigningKey())  // 암호화 알고리즘과 비밀키
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)  // 암호화 알고리즘과 비밀키
                 .compact();
     }
 
@@ -62,14 +69,27 @@ public class JwtTokenProvider {
     public Authentication getAuthentication(String token){
             String memberEmail = this.getMemberPK(token);
 
-            return new UsernamePasswordAuthenticationToken(memberEmail, "",
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
-        }
+        Member member = memberRepository.findByEmail(memberEmail)
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+
+        CustomUserDetails userDetails = new CustomUserDetails(member);
+
+        return new UsernamePasswordAuthenticationToken(
+                userDetails,  //사용자 정보
+                null,           //인증 수단(JWT방식은 비워둠)
+                userDetails.getAuthorities()  //권한
+        );
+    }
 
 
     // 토큰에서 회원 구분 정보 추출
     public String getMemberPK(String token) {
-        return Jwts.parser().setSigningKey(getSigningKey()).parseClaimsJws(token).getBody().getSubject();
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getSubject();
     }
 
 

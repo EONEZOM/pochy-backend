@@ -2,6 +2,7 @@ package e_one_dot.backend.repository.querydsl;
 
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.OrderSpecifier;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.QWishCosmetics;
@@ -20,6 +21,7 @@ import java.util.List;
 public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepository {
 
     private final JPAQueryFactory queryFactory;
+    private static final int PAGE_SIZE = 10;   // 기본 페이지 사이즈
 
     @Override
     public Slice<WishCosmetics> search(
@@ -30,7 +32,8 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
             Integer minPrice,
             Integer maxPrice,
             Long lastId,
-            Pageable pageable
+            Integer size,
+            String sort
     ) {
 
         QWishCosmetics wc = QWishCosmetics.wishCosmetics;
@@ -40,18 +43,27 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
         // 회원 조건
         builder.and(wc.member.eq(member));
 
+        // keyword 전처리 - "원" 제거 후 숫자만 추출
+        String priceKeyword = keyword.replaceAll("[^0-9]", ""); // 숫자 외 문자 전부 제거
+
+        BooleanExpression priceCondition = !priceKeyword.isEmpty()
+                ? wc.price.stringValue().startsWith(priceKeyword)
+                : null;
+
         // keyword 검색 (OR 조건)
         if (keyword != null && !keyword.isEmpty()) {
-            builder.and(
-                    wc.name.containsIgnoreCase(keyword)
-                            .or(wc.brand.containsIgnoreCase(keyword))
-                            .or(wc.category.containsIgnoreCase(keyword))
-                            .or(wc.subCategory.containsIgnoreCase(keyword))
-                            .or(wc.feature.containsIgnoreCase(keyword))
-                            .or(wc.memo.containsIgnoreCase(keyword))
-                            // price는 숫자라 문자열 변환 필요
-                            .or(wc.price.stringValue().startsWith(keyword))  //like 'keyword%' 가격은 앞에서부터 스캔 가능
-            );
+            BooleanExpression keywordCondition = wc.name.containsIgnoreCase(keyword)
+                    .or(wc.brand.containsIgnoreCase(keyword))
+                    .or(wc.category.containsIgnoreCase(keyword))
+                    .or(wc.subCategory.containsIgnoreCase(keyword))
+                    .or(wc.feature.containsIgnoreCase(keyword))
+                    .or(wc.memo.containsIgnoreCase(keyword));
+
+            if (priceCondition != null) {
+                keywordCondition = keywordCondition.or(priceCondition);
+            }
+
+            builder.and(keywordCondition);
         }
 
         // 카테고리
@@ -72,53 +84,37 @@ public class WishCosmeticsRepositoryImpl implements WishCosmeticsCustomRepositor
             builder.and(wc.price.loe(maxPrice));
         }
 
-        // 커서 기반 (정렬 방향에 따라 다름)
+        //정렬
+        boolean isDesc = !"asc".equalsIgnoreCase(sort);
         if (lastId != null) {
-            if (isDesc(pageable)) {
+            if (isDesc) {
                 builder.and(wc.id.lt(lastId));
             } else {
                 builder.and(wc.id.gt(lastId));
             }
         }
 
+        if (size == null || size <= 0) {
+            size = PAGE_SIZE;
+        }
+
         List<WishCosmetics> content = queryFactory
                 .selectFrom(wc)
                 .where(builder)
-                .orderBy(getOrder(pageable))
-                .limit(pageable.getPageSize() + 1)
+                .orderBy(isDesc ? wc.id.desc() : wc.id.asc())
+                .limit(size + 1)  //1개 더 많이 조회
                 .fetch();
 
-        return toSlice(content, pageable);
+        return toSlice(content, size);
     }
 
     // Slice 변환
-    private Slice<WishCosmetics> toSlice(List<WishCosmetics> content, Pageable pageable) {
+    private Slice<WishCosmetics> toSlice(List<WishCosmetics> content, int size) {
 
-        boolean hasNext = false;
-
-        if (content.size() > pageable.getPageSize()) {
-            hasNext = true;
-            content.remove(pageable.getPageSize());
+        boolean hasNext = content.size() > size;
+        if (hasNext) {
+            content.remove(size); // 마지막 요소 제거
         }
-
-        return new SliceImpl<>(content, pageable, hasNext);
-    }
-
-    // 정렬 처리
-    private OrderSpecifier<?>[] getOrder(Pageable pageable) {
-        QWishCosmetics wc = QWishCosmetics.wishCosmetics;
-
-        return pageable.getSort().stream()
-                .map(order -> order.isAscending()
-                        ? wc.id.asc()
-                        : wc.id.desc()
-                )
-                .toArray(OrderSpecifier[]::new);
-    }
-
-    // 정렬 방향 체크
-    private boolean isDesc(Pageable pageable) {
-        Sort.Order order = pageable.getSort().getOrderFor("id");
-        return order == null || order.isDescending(); // 기본값: 최신순(desc)
+        return new SliceImpl<>(content, Pageable.ofSize(size), hasNext);
     }
 }

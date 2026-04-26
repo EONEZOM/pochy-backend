@@ -17,6 +17,7 @@ public interface WishCosmeticsCustomRepository {
             Integer minPrice,
             Integer maxPrice,
             Long lastId,
-            Pageable pageable
+            Integer size,
+            String sort
     );
 }

@@ -2,7 +2,7 @@ package e_one_dot.backend.service;
 
 import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
-import e_one_dot.backend.config.JwtTokenProvider;
+import e_one_dot.backend.common.auth.JwtTokenProvider;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.enums.JoinType;
 import e_one_dot.backend.domain.enums.Role;
