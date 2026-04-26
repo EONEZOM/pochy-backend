@@ -1,0 +1,92 @@
+package e_one_dot.backend.controller;
+
+import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
+import e_one_dot.backend.common.auth.AuthUser;
+import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
+import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
+import e_one_dot.backend.service.WishCosmeticsService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@Tag(name = "WishCosmetics", description = "위시 리스트 화장품 API")
+@RestController
+@RequestMapping("/api/wish-cosmetics")
+@RequiredArgsConstructor
+public class WishCosmeticsController {
+
+    private final WishCosmeticsService wishCosmeticsService;
+
+    /**
+     * 위시 화장품 저장 - 여러 개 저장 가능
+     */
+    @Operation(
+            summary = "위시 화장품 저장",
+            description = "여러 개의 위시 화장품과 캡처 이미지를 저장합니다."
+    )
+    @PostMapping
+    public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmetics(
+                                   @AuthUser Member member,
+                                   @RequestPart List<MultipartFile> captureImages,
+                                   @RequestPart List<WishCosmeticsRequest.CreateDetailDto> request) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmetics(member, captureImages, request));
+    }
+
+    /**
+     * 위시 화장품 목록 조회
+     */
+    @Operation(
+            summary = "위시 화장품 목록 조회",
+            description = "검색, 카테고리, 가격 필터링을 통해 위시 화장품 목록을 조회합니다. 아무 조건이 없으면 전체 목록이 조회됩니다.",
+            parameters = {
+                    @Parameter(name = "keyword", description = "검색 키워드"),
+                    @Parameter(name = "category", description = "대분류"),
+                    @Parameter(name = "subCategory", description = "소분류"),
+                    @Parameter(name = "minPrice", description = "최소 가격"),
+                    @Parameter(name = "maxPrice", description = "최대 가격"),
+                    @Parameter(name = "lastId", description = "이전에 조회한 목록의 마지막 wishCosmeticsId(무한 스크롤 cursor 방식)"),
+                    @Parameter(name = "size", description = "조회할 화장품 개수(기본값 10"),
+                    @Parameter(name = "sort", description = "정렬(desc/asc 중 입력, 기본값은 desc)")
+            }
+    )
+    @GetMapping
+    public ApiResponseDTO<Slice<WishCosmeticsResponse.ReadListDto>> readWishCosmeticsList(
+            @AuthUser Member member,
+            @RequestParam(required = false) String keyword,  //검색 키워드
+            @RequestParam(required = false) String category,  //대분류
+            @RequestParam(required = false) String subCategory,  //소분류
+            @RequestParam(required = false) Integer minPrice,  //가격 필터링 - 최소 가격
+            @RequestParam(required = false) Integer maxPrice,  //최대 가격
+            @RequestParam(required = false) Long lastId,  //커서 기반 조회
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort
+            ) {
+
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.readList(member, keyword, category, subCategory, minPrice, maxPrice, lastId, size, sort));
+    }
+
+    /**
+     * 위시 화장품 상세 조회
+     */
+    @Operation(
+            summary = "위시 화장품 상세 조회",
+            description = "특정 위시 화장품의 상세 정보를 조회합니다.",
+            parameters = {
+                    @Parameter(name = "wishCosmeticsId", description = "위시 화장품 id"),
+            }
+    )
+    @GetMapping("/{wishCosmeticsId}")
+    public ApiResponseDTO<WishCosmeticsResponse.ReadDetailDto> readWishCosmeticsDetail(@AuthUser Member member, @PathVariable Long wishCosmeticsId) {
+
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.readDetail(member, wishCosmeticsId));
+    }
+}

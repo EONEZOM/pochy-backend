@@ -4,6 +4,10 @@ package e_one_dot.backend.domain.entity;
 import e_one_dot.backend.domain.enums.JoinType;
 import e_one_dot.backend.domain.enums.Role;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.*;
 
 @Entity

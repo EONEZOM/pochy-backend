@@ -2,9 +2,11 @@ package e_one_dot.backend.repository;
 
 import e_one_dot.backend.domain.entity.Member;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+@Repository
 public interface MemberRepository extends JpaRepository<Member, Long> {
     // 이메일로 회원 찾기(매직 링크 검증 시 사용)
     Optional<Member> findByEmail(String email);

@@ -16,5 +16,5 @@ public class NicknameAdj {
     @Column(name = "nickname_adj_id")
     private Long nickname_adj_id;
 
-    private String word;
+    private String adj;
 }
