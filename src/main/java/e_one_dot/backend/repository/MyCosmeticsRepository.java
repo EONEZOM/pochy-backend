@@ -12,5 +12,6 @@ import java.util.Optional;
 public interface MyCosmeticsRepository extends JpaRepository<MyCosmetics,Long> {
     List<MyCosmetics> findByMemberOrderByCreatedDateDesc(Member member);
 
+    // Optional : 데이터가 존재하지 않을 경우 null 대신 비어 있는 Optional 객체를 반환
     Optional<MyCosmetics> findByIdAndMember(Long id, Member member);
 }

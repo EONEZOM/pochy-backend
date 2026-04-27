@@ -20,7 +20,7 @@ public class MyCosmeticsController {
     /*@PostMapping("/wish-cosmetics")
     public ApiResponseDTO register(@RequestBody MyCosmeticsRequestDTO dto, @AuthenticationPrincipal String email) {
 */
-    @PostMapping("/wish-cosmetics")
+    @PostMapping("/my-cosmetics")
     public ApiResponseDTO register(@RequestBody MyCosmeticsRequestDTO dto, @AuthenticationPrincipal String email) {
         // 로그를 찍어서 principal에 실제 어떤 값이 들어오는지 확인합니다.
         /*System.out.println("현재 로그인된 Principal: " + principal);*/
@@ -37,7 +37,7 @@ public class MyCosmeticsController {
         return ApiResponseDTO.onSuccess(savedId);
     }
 
-    @GetMapping("/wish-cosmetics")
+    @GetMapping("/my-cosmetics")
     public ApiResponseDTO getMyCosmetics(@AuthenticationPrincipal String email) {
         Member member = memberService.findByEmail(email);
 
@@ -45,5 +45,17 @@ public class MyCosmeticsController {
         var responseList = myCosmeticsService.getMyCosmetics(member);
 
         return ApiResponseDTO.onSuccess(responseList);
+    }
+
+    // 내 화장품 디테일 요청 api
+    @GetMapping("/my-cosmetics/{cosmeticId}")
+    public ApiResponseDTO getCosmeticDetail(@PathVariable("cosmeticId") Long  id, @AuthenticationPrincipal String email) {
+
+        Member member = memberService.findByEmail(email);
+
+        var response = myCosmeticsService.getCosmeticDetail(id, member);
+
+        return ApiResponseDTO.onSuccess(response) ;
+
     }
 }
