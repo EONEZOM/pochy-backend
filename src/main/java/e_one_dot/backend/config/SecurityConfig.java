@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth // 어떤 URL을 열고 닫을지 설정
                         // 해당하는 링크들은 보안 검사 X. 나머지는 검사 O
                         .requestMatchers(/*"/**",*/ "/swagger-ui/**", "/v3/api-docs/**",
-                                "/api/auth/magic-link", "/api/auth/verify-magic-link",
+                                "/api/auth/magic-link", "/api/auth/verify-magic-link", "/api/auth/reissue",
                                 "/error").permitAll()
                         .anyRequest().authenticated() // 그 외 요청은 인증 필요하다고 하는 부분임
                 )
