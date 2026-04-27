@@ -24,6 +24,8 @@ public class WishCosmetics extends BaseEntity {
 
     private String category;
 
+    private String subCategory;
+
     private int price;
 
     @Column(columnDefinition = "TEXT")
@@ -36,7 +38,7 @@ public class WishCosmetics extends BaseEntity {
     private String imgUrl;
 
     @Column(columnDefinition = "TEXT")
-    private String CaptureUrl;
+    private String captureUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")

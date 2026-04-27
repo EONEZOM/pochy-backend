@@ -1,4 +1,4 @@
-package e_one_dot.backend.config;
+package e_one_dot.backend.common.auth;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

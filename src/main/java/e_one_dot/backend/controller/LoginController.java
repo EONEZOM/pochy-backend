@@ -1,9 +1,9 @@
 package e_one_dot.backend.controller;
 
+import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
-import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
-import e_one_dot.backend.config.JwtTokenProvider;
+import e_one_dot.backend.common.auth.JwtTokenProvider;
 import e_one_dot.backend.dto.MemberAuthResponse;
 import e_one_dot.backend.service.MagicLinkService;
 import e_one_dot.backend.service.MemberService;

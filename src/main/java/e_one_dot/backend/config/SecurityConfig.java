@@ -1,6 +1,8 @@
 package e_one_dot.backend.config;
 
 
+import e_one_dot.backend.common.auth.JwtAuthenticationFilter;
+import e_one_dot.backend.common.auth.JwtTokenProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -20,7 +22,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // 테스트를 위해 방어 체계(CSRF) 비활성화
                 .authorizeHttpRequests(auth -> auth // 어떤 URL을 열고 닫을지 설정
                         // 해당하는 링크들은 보안 검사 X. 나머지는 검사 O
-                        .requestMatchers("/**","/api/auth/magic-link", "/api/auth/verify-magic-link", "/error").permitAll()
+                        .requestMatchers(/*"/**",*/ "/swagger-ui/**", "/v3/api-docs/**",
+                                "/api/auth/magic-link", "/api/auth/verify-magic-link",
+                                "/error").permitAll()
                         .anyRequest().authenticated() // 그 외 요청은 인증 필요하다고 하는 부분임
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
