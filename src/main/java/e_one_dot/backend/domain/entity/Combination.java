@@ -25,6 +25,9 @@ public class Combination extends BaseEntity {
 
     private boolean visibility;
 
+    @Column(columnDefinition = "TEXT")
+    private String imageUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
