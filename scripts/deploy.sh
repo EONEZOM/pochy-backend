@@ -8,15 +8,9 @@ docker login -u AWS -p $(aws ecr get-login-password --region ap-northeast-2) 538
 echo "> pull latest image"
 docker pull 538747156157.dkr.ecr.ap-northeast-2.amazonaws.com/eonezome/pouchy:latest
 
-# 현재 실행 중인 이름이 pouchy 컨테이너 찾기 -> 실행 시 --name pouchy로 지정한 것
-#CURRENT_CONTAINER=$(docker ps -q --filter "name=pochy")
-
-# 컨테이너 중단 및 삭제
-if [ -n "$CURRENT_CONTAINER" ]; then
-  echo "> stop & remove old container"
-  docker stop pochy
-  docker rm pochy
-fi
+# 기존 pochy 컨테이너 삭제
+echo "> stop & remove old container"
+docker rm -f pochy || true
 
 # 새로운 컨테이너 실행
 echo "> run new container"
