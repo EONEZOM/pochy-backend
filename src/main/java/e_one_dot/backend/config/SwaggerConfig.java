@@ -21,7 +21,6 @@ public class SwaggerConfig {
                         //헤더에 Authorization 추가해주는 설정
                         .addSecuritySchemes(jwtSchemeName,
                                 new SecurityScheme()
-                                        .name("Authorization")
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .bearerFormat("JWT")

@@ -24,7 +24,9 @@ public class MyCosmetics extends BaseEntity {
 
     private String category;
 
-    private int price;
+    private String subCategory;
+
+    /*private int price;*/
 
     @Column(columnDefinition = "TEXT")
     private String feature;

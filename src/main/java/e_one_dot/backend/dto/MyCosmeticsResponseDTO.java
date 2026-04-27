@@ -13,7 +13,8 @@ public class MyCosmeticsResponseDTO {
     private String name;
     private String brand;
     private String category;
-    private int price;
+    private String subCategory;
+    /*private int price;*/
     private String feature;
     private String memo;
     private String imgUrl;
