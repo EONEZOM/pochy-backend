@@ -25,9 +25,14 @@ public class MemberService {
     @Transactional
     public MemberAuthResponse verifyAndRegister(String token) {
         log.info("검증 시도하는 토큰: {}", token);
-        // JWT에서 이메일 추출(유효성 검증 포함)
-        if(!jwtTokenProvider.validateToken(token)){
-            throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
+
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7).trim();
+
+            // JWT에서 이메일 추출(유효성 검증 포함)
+            if(!jwtTokenProvider.validateToken(token)){  //Bearer랑 공백 제거해줘야 검증 가능
+                throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
+            }
         }
 
         // 토큰에서 이메일(pk) 추출
