@@ -39,10 +39,6 @@ public class MyCosmeticsRepositoryImpl implements MyCosmeticsCustomRepository {
         // 회원 조건
         builder.and(wc.member.eq(member));
 
-        // keyword 전처리 - "원" 제거 후 숫자만 추출
-        String priceKeyword = keyword.replaceAll("[^0-9]", ""); // 숫자 외 문자 전부 제거
-
-
         // keyword 검색 (OR 조건)
         if (keyword != null && !keyword.isEmpty()) {
             BooleanExpression keywordCondition = wc.name.containsIgnoreCase(keyword)

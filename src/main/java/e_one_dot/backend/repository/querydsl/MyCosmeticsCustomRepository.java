@@ -14,8 +14,6 @@ public interface MyCosmeticsCustomRepository {
             String keyword,
             String category,
             String subCategory,
-            /*Integer minPrice,
-            Integer maxPrice,*/
             Long lastId,
             Integer size,
             String sort

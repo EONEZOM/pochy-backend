@@ -38,11 +38,6 @@ public class LoginController {
     // 쿠키에 로그인 토큰 저장
     @GetMapping("/verify-magic-link")
     public ApiResponseDTO verifyMagicLink(@RequestParam("token") String token, HttpServletResponse response){
-//        // 서비스 호출하여 이메일 추출
-//        String email = magicLinkService.verifyMagicLink(token);
-//
-//        // 재 로그인용 토큰 생성
-//        String accessToken = magicLinkService.createAccessToken(email);
 
         // MemberService를 통해 인증 및 가입 처리
         MemberAuthResponse authResponse = memberService.verifyAndRegister(token);
@@ -52,7 +47,7 @@ public class LoginController {
         accessCookie.setHttpOnly(true); // JS에서 접근 불가
         accessCookie.setSecure(true); // HTTPS에서만 전송
         accessCookie.setPath("/"); // 모든 경로에서 쿠키 사용
-        accessCookie.setMaxAge(60 * 60 * 1); // 쿠키 유효시간은 1시간
+        accessCookie.setMaxAge(60 * 60 * 24); // 쿠키 유효시간은 하루
         // 응답에 쿠키 추가
         response.addCookie(accessCookie);
 
