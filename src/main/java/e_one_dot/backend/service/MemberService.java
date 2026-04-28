@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional(readOnly = true)
 public class MemberService {
     private final MemberRepository memberRepository;
     private final JwtTokenProvider jwtTokenProvider;
@@ -51,7 +52,7 @@ public class MemberService {
                             .email(email)
                             .nickname(nickname)
                             .role(Role.GUEST)
-                                    .joinType(JoinType.GENERAL)
+                            .joinType(JoinType.GENERAL)
                             .build());
                 });
 
@@ -87,5 +88,10 @@ public class MemberService {
         if (member.getRole() == Role.GUEST) {
             member.setRole(Role.USER);
         }
+    }
+
+    // 이메일로 회원 엔티티를 찾아주는 메서드
+    public Member findByEmail(String email) {
+        return memberRepository.findByEmail(email).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
     }
 }

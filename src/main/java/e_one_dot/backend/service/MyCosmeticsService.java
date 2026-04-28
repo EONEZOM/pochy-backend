@@ -1,0 +1,148 @@
+package e_one_dot.backend.service;
+
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.domain.entity.MyCosmetics;
+import e_one_dot.backend.dto.MyCosmeticsRequestDTO;
+import e_one_dot.backend.dto.MyCosmeticsResponseDTO;
+import e_one_dot.backend.repository.MyCosmeticsRepository;
+import e_one_dot.backend.service.s3.S3UtilService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+
+// DTO를 엔티티로 변환
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class MyCosmeticsService {
+    private final MyCosmeticsRepository myCosmeticsRepository;
+    private final S3UtilService s3UtilService;
+
+    @Value("${aws.s3.bucket-name")
+    private String bucket;
+
+    /*
+    * 내 화장품 여러 개 일괄 등록
+    * */
+    @Transactional
+    public List<Long> registerList (Member member, List<MultipartFile> captureImages, List<MyCosmeticsRequestDTO> requestList) {
+
+        // 캡처 이미지들을 S3에 병렬로 업로드하고 URL 리스트를 받습니다.
+        List<String> captureImageUrls = getCaptureImagesUrl(captureImages);
+
+        // DTO 데이터를 엔티티로 변환
+        List<MyCosmetics> myCosmeticsList = IntStream.range(0, requestList.size())
+                .mapToObj(i -> {
+                    MyCosmeticsRequestDTO dto = requestList.get(i);
+                    return MyCosmetics.builder()
+                            .name(dto.getName())
+                            .brand(dto.getBrand())
+                            .category(dto.getCategory())
+                            .subCategory(dto.getSubCategory())
+                            .feature(dto.getFeature())
+                            .memo(dto.getMemo())
+                            .imgUrl(dto.getImgUrl()) // 제품 원본 이미지 URL
+                            .captureUrl(captureImageUrls.get(i)) // 방금 업로드한 캡처본 URL
+                            .member(member)
+                            .build();
+                })
+                .toList();
+        // DB에 일괄 저장
+        List<MyCosmetics> savedEntities = myCosmeticsRepository.saveAll(myCosmeticsList);
+
+        return savedEntities.stream().map(MyCosmetics::getId).toList();
+    }
+
+    /**
+     * S3에 이미지를 병렬로 업로드하는 헬퍼 메서드
+     */
+    private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages) {
+        if (captureImages == null || captureImages.isEmpty()) return List.of();
+
+        return IntStream.range(0, captureImages.size())
+                .parallel() // 병렬 처리로 속도 향상
+                .mapToObj(i -> {
+                    MultipartFile file = captureImages.get(i);
+                    // "my_cosmetics_capture"는 S3 내의 폴더 경로입니다.
+                    return Map.entry(i, s3UtilService.upload(file, "my_cosmetics_capture"));
+                })
+                .sorted(Map.Entry.comparingByKey()) // 업로드 순서가 뒤섞이지 않게 정렬
+                .map(Map.Entry::getValue)
+                .toList();
+    }
+
+    public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, String keyword, String category,
+                                                       String subCategory, Long lastId, Integer size, String sort) {
+
+        // Querydsl 리포지토리 호출
+        Slice<MyCosmetics> slice = myCosmeticsRepository.search(
+                member, keyword, category, subCategory, lastId, size, sort);
+
+        return slice.map(entity -> MyCosmeticsResponseDTO.builder()
+                .id(entity.getId())
+                .name(entity.getName())
+                .brand(entity.getBrand())
+                .category(entity.getCategory())
+                .subCategory(entity.getSubCategory())
+                .imgUrl(entity.getImgUrl()) // 필요 시 getPublicUrl(entity.getImgUrl()) 적용
+                .createdAt(entity.getCreatedDate())
+                .build()
+        );
+
+        /*
+        // Repository에서 특정 멤버의 데이터를 최신순으로 가져옴
+        List<MyCosmetics> entities = myCosmeticsRepository.findByMemberOrderByCreatedDateDesc(member);
+
+        // 엔티티 리스트를 DTO 리스트로 변환하여 반환
+        return entities.stream()
+                .map(entity -> MyCosmeticsResponseDTO.builder()
+                        .id(entity.getId())
+                        .name(entity.getName())
+                        .brand(entity.getBrand())
+                        .category(entity.getCategory())
+                        .subCategory(entity.getSubCategory())
+                        *//*.price(entity.getPrice())*//*
+                        .feature(entity.getFeature())
+                        .memo(entity.getMemo())
+                        .imgUrl(entity.getImgUrl())
+                        .captureUrl(entity.getCaptureUrl())
+                        .createdAt(entity.getCreatedDate()) // 엔티티의 생성일
+                        .build())
+                .toList();*/
+    }
+
+    public MyCosmeticsResponseDTO getCosmeticDetail(Long id, Member member) {
+        // ID와 멤버 정보 모두를 만족하는 엔티티를 찾고 없으면 예외 처리함.
+        MyCosmetics entity =
+                myCosmeticsRepository.findByIdAndMember(id, member)
+                        .orElseThrow(() -> new BusinessBaseException(ErrorCode.NOT_FOUND));
+        // 엔티티를 DTO로 변환하여 반환함
+        return MyCosmeticsResponseDTO.builder()
+                .id(entity.getId())
+                .name(entity.getName())
+                .brand(entity.getBrand())
+                .category(entity.getCategory())
+                .subCategory(entity.getSubCategory())
+                /*.price(entity.getPrice())*/
+                .feature(entity.getFeature())
+                .memo(entity.getMemo())
+                .imgUrl(entity.getImgUrl())
+                .captureUrl(entity.getCaptureUrl())
+                .createdAt(entity.getCreatedDate())
+                .build();
+    }
+
+    /*public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, Pageable pageable) {
+
+    }*/
+}

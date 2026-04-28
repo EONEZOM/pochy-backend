@@ -39,11 +39,6 @@ public class LoginController {
     // 쿠키에 로그인 토큰 저장
     @GetMapping("/verify-magic-link")
     public ApiResponseDTO<MemberAuthResponse> verifyMagicLink(@RequestParam("token") String token, HttpServletResponse response){
-//        // 서비스 호출하여 이메일 추출
-//        String email = magicLinkService.verifyMagicLink(token);
-//
-//        // 재 로그인용 토큰 생성
-//        String accessToken = magicLinkService.createAccessToken(email);
 
         // MemberService를 통해 인증 및 가입 처리
         MemberAuthResponse authResponse = memberService.verifyAndRegister(token);

@@ -32,8 +32,8 @@ public class JwtTokenProvider {
     @Value("${jwt.secret-key}")
     private String secretKey;
 
-    // 토큰 유효 시간 = 30분
-    private long accessTokenValidTime = /*30 * 60 * 1000L;*/ 30 * 60 * 10000000L;  //발급받기 귀찮아서 임시로 시간 늘려놨어요
+    // 토큰 유효 시간 = 24시간
+    private long accessTokenValidTime = 60 * 60 * 24 * 1000L;
     private long refreshTokenValidTime = 30 * 24 * 60 * 60 * 1000L;
     private final MemberRepository memberRepository;
 

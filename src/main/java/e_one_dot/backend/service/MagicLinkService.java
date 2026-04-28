@@ -6,10 +6,13 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -60,12 +63,49 @@ public class MagicLinkService {
 
     // 메일 발송 메서드
     private void sendEmail(String email, String link) {
-        SimpleMailMessage message = new SimpleMailMessage(); // Plain Text 메일 봉투 준비
-        message.setTo(email); // 수신자 설정
-        message.setSubject("[서비스명] 로그인 매직 링크입니다."); // 메일 제목
-        message.setText("아래 링크를 클릭하면 로그인이 완료됩니다. 링크는 5분간 유효합니다.\n" + link); // 메일 내용
+        MimeMessage message = mailSender.createMimeMessage();
 
-        mailSender.send(message); // 발송
+        try {
+            // 두 번째 인자 true는 멀티파트(이미지, HTML 등) 메시지를 사용하겠다는 의미
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setTo(email);
+            helper.setSubject("[포치] 로그인 링크가 도착했어요!");
+
+            // HTML 내용 작성 (버튼 스타일 포함)
+            String htmlContent = "<div style='text-align: center; padding: 20px; font-family: sans-serif;'>" +
+                    "<h2>안녕하세요, 포치(Pochy)입니다!</h2>" +
+                    "<p style='margin-bottom: 24px;'>아래 버튼을 클릭하면 로그인이 완료됩니다.<br>버튼은 <b>5분간</b> 유효합니다.</p>" +
+
+                    // 버튼 시작
+                    "<a href='" + link + "' style='" +
+                    "display: inline-block; " + // flex 대신 이메일 호환성이 좋은 inline-block 사용
+                    "height: 40px; " +          // 상하 padding 포함하여 전체 높이 약 56px 맞춤
+                    "padding: 8px 32px; " +     // 좌우 패딩을 넓혀서 타원형 강조
+                    "line-height: 40px; " +     // 텍스트 수직 중앙 정렬
+                    "text-align: center; " +
+                    "text-decoration: none; " +
+                    "border-radius: 100px; " +  // 완전 둥근 모서리
+                    "background-color: #FF93DB; " +
+                    "color: white; " +
+                    "font-weight: bold; " +
+                    "box-shadow: 0px 9px 15px rgba(0, 0, 0, 0.15); " + // 일부 최신 메일함에서 지원
+                    "filter: drop-shadow(0px 9px 15px rgba(0,0,0,0.15));'>" + // 호환성 보강용
+                    "로그인하기" +
+                    "</a>" +
+                    "</div>";
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new BusinessBaseException(ErrorCode.BAD_REQUEST);
+        }
+        /*SimpleMailMessage message = new SimpleMailMessage(); // Plain Text 메일 봉투 준비
+        message.setTo(email); // 수신자 설정
+        message.setSubject("[포치] 로그인 링크가 도착했어요!"); // 메일 제목
+        message.setText("안녕하세요, 포치(Pochi)입니다! 버튼은 5분간 유효합니다.\n" + link); // 메일 내용
+
+        mailSender.send(message); // 발송*/
     }
 
     //
