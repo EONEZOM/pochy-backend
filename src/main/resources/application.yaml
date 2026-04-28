@@ -1,8 +1,10 @@
 spring:
   data:
     redis:
-      host: localhost
+      host: ${REDIS_HOST}
       port: 6379
+      ssl:
+        enabled: ${REDIS_SSL:false}  #valkey tls 활성화 -> 로컬에서는 false
 
   application:
     name: backend

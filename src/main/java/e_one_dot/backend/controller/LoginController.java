@@ -5,6 +5,7 @@ import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
 import e_one_dot.backend.common.auth.JwtTokenProvider;
 import e_one_dot.backend.dto.MemberAuthResponse;
+import e_one_dot.backend.dto.TokenDto;
 import e_one_dot.backend.service.MagicLinkService;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.RefreshTokenService;
@@ -37,19 +38,19 @@ public class LoginController {
 
     // 쿠키에 로그인 토큰 저장
     @GetMapping("/verify-magic-link")
-    public ApiResponseDTO verifyMagicLink(@RequestParam("token") String token, HttpServletResponse response){
+    public ApiResponseDTO<MemberAuthResponse> verifyMagicLink(@RequestParam("token") String token, HttpServletResponse response){
 
         // MemberService를 통해 인증 및 가입 처리
         MemberAuthResponse authResponse = memberService.verifyAndRegister(token);
 
         // 쿠키에 서비스용 토큰 저장
-        Cookie accessCookie = new Cookie("ACCESS_TOKEN", authResponse.getAccessToken());
+        /*Cookie accessCookie = new Cookie("ACCESS_TOKEN", authResponse.getAccessToken());
         accessCookie.setHttpOnly(true); // JS에서 접근 불가
         accessCookie.setSecure(true); // HTTPS에서만 전송
         accessCookie.setPath("/"); // 모든 경로에서 쿠키 사용
-        accessCookie.setMaxAge(60 * 60 * 24); // 쿠키 유효시간은 하루
+        accessCookie.setMaxAge(60 * 60 * 1); // 쿠키 유효시간은 1시간
         // 응답에 쿠키 추가
-        response.addCookie(accessCookie);
+        response.addCookie(accessCookie);*/
 
         Cookie refreshCookie = new Cookie("REFRESH_TOKEN", authResponse.getRefreshToken());
         refreshCookie.setHttpOnly(true);
@@ -76,8 +77,8 @@ public class LoginController {
 
     // 쿠키에 담긴 REFRESH_TOKEN을 들고 서버에 '새 엑세스 토큰'을 요청하기 위함
     @PostMapping("/reissue")
-    public ApiResponseDTO reissue(@CookieValue(name = "REFRESH_TOKEN", required = false) String refreshToken,
-                                  HttpServletResponse response){
+    public ApiResponseDTO<TokenDto> reissue(@CookieValue(name = "REFRESH_TOKEN", required = false) String refreshToken,
+                                            HttpServletResponse response){
 
         if (refreshToken == null) {
             throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
@@ -100,14 +101,14 @@ public class LoginController {
         // 새로운 Access Token 생성
         String newAccessToken = jwtTokenProvider.createToken(email);
 
-        // 새로운 Access Token을 쿠키에 갱신
+        /*// 새로운 Access Token을 쿠키에 갱신
         Cookie accessCookie = new Cookie("ACCESS_TOKEN", newAccessToken);
         accessCookie.setHttpOnly(true);
         accessCookie.setPath("/");
         accessCookie.setMaxAge(60 * 60);
-        response.addCookie(accessCookie);
+        response.addCookie(accessCookie);*/
 
-        return ApiResponseDTO.onSuccess("토큰이 재발급되었습니다.");
+        return ApiResponseDTO.onSuccess(TokenDto.builder().accessToken(newAccessToken).build());
     }
 
     @PostMapping("/logout")

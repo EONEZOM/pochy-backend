@@ -1,6 +1,8 @@
 package e_one_dot.backend.controller;
 
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
+import e_one_dot.backend.common.auth.AuthUser;
+import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.MemberDto;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.NicknameService;
@@ -22,17 +24,13 @@ public class MemberController {
     private final MemberService memberService;
 
     @PatchMapping("/nickname")
-    public ApiResponseDTO updateNickname(@Valid @RequestBody MemberDto.NicknameRequest request) {
-        // SecurityContext에서 현재 로그인된 사용자의 이메일을 가져옵니다.
-        String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        memberService.updateNickname(email, request.getNickname());
-
+    public ApiResponseDTO<String> updateNickname(@AuthUser Member member, @Valid @RequestBody MemberDto.NicknameRequest request) {
+        memberService.updateNickname(member.getEmail(), request.getNickname());
         return ApiResponseDTO.onSuccess("닉네임이 성공적으로 변경되었습니다.");
     }
 
     @GetMapping("/nickname-auto")
-    public ApiResponseDTO autoNickname() {
+    public ApiResponseDTO<String> autoNickname() {
         String nickName = nicknameService.generateRandomNickname();
         return ApiResponseDTO.onSuccess(nickName);
     }
