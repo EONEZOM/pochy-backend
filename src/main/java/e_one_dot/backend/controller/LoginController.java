@@ -58,6 +58,9 @@ public class LoginController {
         refreshCookie.setPath("/");
         refreshCookie.setMaxAge(60 * 60 * 24 * 30); // 30일
         response.addCookie(refreshCookie);
+        response.setHeader("Set-Cookie",
+                "REFRESH_TOKEN=" + authResponse.getRefreshToken() +
+                        "; Path=/; HttpOnly; Secure; SameSite=None");
 
         // 인증 객체 생성 및 SecurityContext 등록 (현재 요청 스레드에서 로그인 상태 유지)
         // GUEST인지 USER인지에 따라 권한을 유동적으로 부여하는 것이 좋다.
