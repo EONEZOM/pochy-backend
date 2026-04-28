@@ -50,7 +50,7 @@ public class MagicLinkService {
         String token = generateToken(email, 5 * 60 * 1000, "MAGIC_LINK");
 
         // 2. 링크 생성 (프론트엔드 주소 혹은 백엔드 직접 호출 주소)
-        String magicLink = "https://pochy.vercel.app/api/auth/verify-magic-link?token=" + token;
+        String magicLink = "https://pochy.vercel.app/verify?token=" + token;
 
         // 3. 이메일 발송
         sendEmail(email, magicLink);
