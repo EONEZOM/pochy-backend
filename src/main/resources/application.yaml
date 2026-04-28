@@ -68,7 +68,7 @@ aws:
 naver:
   oauth:
     client-id: ${NAVER_OAUTH_CLIENT_ID}
-    client-secret: ${NAVER_OAUTH_CLIENT_ID}
+    client-secret: ${NAVER_OAUTH_CLIENT_SECRET}
     login-uri: https://nid.naver.com/oauth2.0/authorize
     redirect-uri: ${NAVER_OAUTH_REDIRECT_URI:http://localhost:8080/api/login/oauth2/naver}
     token-uri: https://nid.naver.com/oauth2.0/token
