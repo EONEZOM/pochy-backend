@@ -29,7 +29,12 @@ public class MyCosmeticsController {
     public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
-            @RequestPart(value = "data") List<MyCosmeticsRequestDTO> dtos) {
+            @RequestPart(value = "data")
+            @io.swagger.v3.oas.annotations.Parameter(
+                    content = @io.swagger.v3.oas.annotations.media.Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE
+                    )
+            ) List<MyCosmeticsRequestDTO> dtos) {
 
         String email = userDetails.getUsername();
 
