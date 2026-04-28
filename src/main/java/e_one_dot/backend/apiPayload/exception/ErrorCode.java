@@ -39,6 +39,13 @@ public enum ErrorCode {
     //WishCosmetics
     WISH_COSMETICS_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH404", "위시 화장품이 존재하지 않습니다."),
 
+    //oauth 소셜 로그인 관련
+    OAUTH_INVALID_STATE_CODE(HttpStatus.BAD_REQUEST, "OAUTH4001", "state 코드가 유효하지 않습니다."),
+    OAUTH_NAVER_API_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "OAUTH5001", "네이버 로그인 서버 에러"),
+    FEIGN_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "FEIGN500", "외부 API 서버 에러"),
+
+
+
 
     ;
 
