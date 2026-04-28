@@ -19,6 +19,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, JwtTokenProvider jwtTokenProvider) throws Exception {
         http
+                .cors(cors -> cors.configure(http)) // 🔥 WebConfig CORS 적용
                 .csrf(csrf -> csrf.disable()) // 테스트를 위해 방어 체계(CSRF) 비활성화
                 .authorizeHttpRequests(auth -> auth // 어떤 URL을 열고 닫을지 설정
                         // 해당하는 링크들은 보안 검사 X. 나머지는 검사 O
