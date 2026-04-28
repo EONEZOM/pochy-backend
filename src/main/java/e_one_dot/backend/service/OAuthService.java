@@ -133,14 +133,14 @@ public class OAuthService {
         redisTemplate.delete(key);
     }
 
-    //쿠키에 리프레시 토큰 추가
-    private static void addCookieRefreshToken(HttpServletResponse response, String refreshToken) {
-        Cookie refreshCookie = new Cookie("REFRESH_TOKEN", refreshToken);
+    //쿠키에 리프레시 토큰 저장
+    private static void addCookieRefreshToken(HttpServletResponse response, String token) {
+        Cookie refreshCookie = new Cookie("REFRESH_TOKEN", token);
         refreshCookie.setHttpOnly(true);
         refreshCookie.setSecure(true);
         refreshCookie.setPath("/");
-        refreshCookie.setMaxAge(60 * 60 * 24 * 30); // 30일
-        refreshCookie.setAttribute("SameSite", "Strict");  //CSRF 방어
+        refreshCookie.setMaxAge(60 * 60 * 24 * 30);  //30일
+        refreshCookie.setAttribute("SameSite", "None");
         response.addCookie(refreshCookie);
     }
 }
