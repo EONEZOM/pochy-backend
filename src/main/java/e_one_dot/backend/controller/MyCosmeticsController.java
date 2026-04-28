@@ -29,12 +29,13 @@ public class MyCosmeticsController {
     public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
-            @RequestPart(value = "data")
+            @RequestPart(value = "data") MyCosmeticsRequestDTO.MyCosmeticsListRequestDTO requestDto) {
+           /* @RequestPart(value = "data")
             @io.swagger.v3.oas.annotations.Parameter(
                     content = @io.swagger.v3.oas.annotations.media.Content(
                             mediaType = MediaType.APPLICATION_JSON_VALUE
                     )
-            ) List<MyCosmeticsRequestDTO> dtos) {
+            ) List<MyCosmeticsRequestDTO> dtos) {*/
 
         String email = userDetails.getUsername();
 
@@ -46,7 +47,7 @@ public class MyCosmeticsController {
         Member member = memberService.findByEmail(email);
 
         // 서비스의 일괄 등록 메서드 호출
-        List<Long> savedIds = myCosmeticsService.registerList(member, captureImages, dtos);
+        List<Long> savedIds = myCosmeticsService.registerList(member, captureImages, requestDto.cosmetics());
 
         return ApiResponseDTO.onSuccess(savedIds);
     }

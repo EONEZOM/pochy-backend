@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,4 +21,10 @@ public class MyCosmeticsRequestDTO {
     private String memo;
     private String imgUrl;
     private String captureUrl;
+
+    public record MyCosmeticsListRequestDTO(
+            List<MyCosmeticsRequestDTO> cosmetics
+    ) {}
 }
+
+
