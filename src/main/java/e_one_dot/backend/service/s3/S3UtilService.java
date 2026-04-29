@@ -20,14 +20,6 @@ public class S3UtilService {
 
     private static final long MAX_SIZE = 5 * 1024 * 1024; // 5MB
     private static final List<String> ALLOWED_EXTENSIONS = List.of("jpg", "jpeg", "png", "webp", "avif", "gif", "svg");  //가능한 파일 확장자
-    private static final List<String> ALLOWED_CONTENT_TYPES = List.of(
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif",
-            "image/svg+xml",
-            "image/avif"
-    );
 
     private final S3Client s3Client;
     @Value("${aws.s3.bucket-name}")
@@ -93,15 +85,6 @@ public class S3UtilService {
         }
         String extension = extractExtension(originalFilename).toLowerCase();
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
-            throw new BusinessBaseException(ErrorCode.FILE_EXTENSION_INVALID);
-        }
-
-        //contentType 검사
-        String contentType = file.getContentType();
-        if (contentType == null || contentType.isBlank()) {
-            throw new BusinessBaseException(ErrorCode.FILE_EXTENSION_NULL);
-        }
-        if (!ALLOWED_CONTENT_TYPES.contains(contentType)) {
             throw new BusinessBaseException(ErrorCode.FILE_EXTENSION_INVALID);
         }
     }

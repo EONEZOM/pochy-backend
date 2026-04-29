@@ -39,5 +39,6 @@ public class WishCosmeticsRequest {
         private int price;
         private String feature;
         private String memo;
+        private String naverImageUrl;
     }
 }

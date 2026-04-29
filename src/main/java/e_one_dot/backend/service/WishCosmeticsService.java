@@ -25,6 +25,7 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class WishCosmeticsService {
+    //s3 버킷 폴더
     private static final String CAPTURE_DIRECTORY = "capture_img";
     private static final String PRODUCT_DIRECTORY = "product_img";
 
@@ -72,39 +73,32 @@ public class WishCosmeticsService {
     }
 
     /**
-     * 위시 화장품 (여러 개) 저장
+     * 위시 화장품 직접 등록(1장만 등록)
      */
-    public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsDirect(Member member, List<MultipartFile> productDirectImage, List<WishCosmeticsRequest.CreateDetailDirectDto> request) {
+    public WishCosmeticsResponse.CreateDetailDto createWishCosmeticsDirect(Member member, MultipartFile file, WishCosmeticsRequest.CreateDetailDirectDto request) {
 
+        String imageUrl = request.getNaverImageUrl();
         //이미지 업로드, url 반환
-        List<String> imagesUrls = getCaptureImagesUrl(productDirectImage, PRODUCT_DIRECTORY);
-
-        //여러 요청을 각 각 WishCosmetics타입으로 변환해서 리스트로 만들기
-        List<WishCosmetics> wishCosmeticsList =
-                IntStream.range(0, request.size())
-                        .mapToObj(i -> {
-                            var wish = request.get(i);
-
-                            return WishCosmetics.builder()
-                                    .name(wish.getName())
-                                    .brand(wish.getBrand())
-                                    .memo(wish.getMemo())
-                                    .category(wish.getCategory())
-                                    .subCategory(wish.getSubCategory())
-                                    .feature(wish.getFeature())
-                                    .price(wish.getPrice())
-                                    .member(member)
-                                    .imgUrl(imagesUrls.get(i))
-                                    .captureUrl(null)  //직접 등록은 캡처 사진x
-                                    .build();
-                        })
-                        .toList();
+        if (file != null && !file.isEmpty()) {
+            imageUrl = s3UtilService.upload(file, PRODUCT_DIRECTORY);
+        }
 
         //DB에 wishCosmetics 리스트를 모두 저장 -> 트랜잭션 분리
-        return wishCosmeticsTxService.saveWishCosmeticsList(wishCosmeticsList).stream()
-                .map(wishCosmetics -> WishCosmeticsResponse.CreateDetailDto.builder()
-                        .wishCosmeticsId(wishCosmetics.getId())
-                        .build()).toList();
+        WishCosmetics wishCosmetics = wishCosmeticsTxService.saveWishCosmetics(WishCosmetics.builder()
+                .name(request.getName())
+                .brand(request.getBrand())
+                .memo(request.getMemo())
+                .category(request.getCategory())
+                .subCategory(request.getSubCategory())
+                .feature(request.getFeature())
+                .price(request.getPrice())
+                .member(member)
+                .imgUrl(imageUrl)  //네이버 or 직접 등록
+                .captureUrl(null)  //직접 등록은 캡처 사진x
+                .build());
+        return WishCosmeticsResponse.CreateDetailDto.builder()
+                .wishCosmeticsId(wishCosmetics.getId())
+                .build();
     }
 
     /**
