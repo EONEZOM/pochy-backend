@@ -9,6 +9,7 @@ import e_one_dot.backend.service.WishCosmeticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -46,14 +47,20 @@ public class WishCosmeticsController {
      */
     @Operation(
             summary = "위시 화장품 스캔 등록 - 개선",
-            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품이 스캔되는 경우도 등록이 가능하도록 개선한 버전입니다."
+            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품 스캔 등록과 상품 사진 직접 등록이 가능한 버전입니다.",
+            parameters = {
+                    @Parameter(name = "captureImages", description = "캡처 이미지 파일 리스트"),
+                    @Parameter(name = "directImages", description = "네이버 대신 직접 첨부한 상품 이미지 파일 리스트"),
+                    @Parameter(name = "request", description = "type은 NAVER(네이버 사진)/DIRECT(직접 첨부한 사진), type이 NAVER일 경우 naverImageUrl을 보내야 함, type이 DIRECT일 경우 directImageIndex를 보내야함(directImageIndex = directImages의 인덱스")
+            }
     )
     @PostMapping("/v2")
     public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmeticsV2(
             @AuthUser Member member,
             @RequestPart List<MultipartFile> captureImages,
-            @RequestPart List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
-        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsV2(member, captureImages, request));
+            @RequestPart(required = false) List<MultipartFile> directImages,
+            @RequestPart @Valid List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsV2(member, captureImages, directImages, request));
     }
 
     /**

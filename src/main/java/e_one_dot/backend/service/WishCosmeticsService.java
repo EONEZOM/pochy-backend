@@ -5,6 +5,7 @@ import e_one_dot.backend.apiPayload.exception.ErrorCode;
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.WishCosmetics;
+import e_one_dot.backend.dto.wishCosmetics.Type;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
 import e_one_dot.backend.repository.WishCosmeticsRepository;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -75,31 +77,33 @@ public class WishCosmeticsService {
     /**
      * 위시 화장품 (여러 개) 저장 V2
      */
-    public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsV2(Member member, List<MultipartFile> captureImages, List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+    public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsV2(Member member, List<MultipartFile> captureImages, List<MultipartFile> directImages, List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+        //파라미터 유효성 검증
+        validationParam(captureImages, directImages, request);
 
-        //이미지 업로드, url 반환
-        List<String> captureImagesUrls = getCaptureImagesUrl(captureImages, CAPTURE_DIRECTORY);
+        //직접 첨부한 사진이 존재한다면 업로드, url 반환
+        List<String> directImageUrls = getDirectImageUrls(directImages);
 
-        //여러 요청을 각 각 WishCosmetics타입으로 변환해서 리스트로 만들기
-        List<WishCosmetics> wishCosmeticsList =
-                IntStream.range(0, request.size())
-                        .mapToObj(i -> {
-                            var wish = request.get(i);
+        //캡처 사진 업로드, url 반환
+        List<String> captureImageUrls = getCaptureImagesUrl(captureImages, CAPTURE_DIRECTORY);
 
-                            return WishCosmetics.builder()
-                                    .name(wish.getName())
-                                    .brand(wish.getBrand())
-                                    .memo(wish.getMemo())
-                                    .category(wish.getCategory())
-                                    .subCategory(wish.getSubCategory())
-                                    .feature(wish.getFeature())
-                                    .price(wish.getPrice())
-                                    .member(member)
-                                    .imgUrl(wish.getProductImageUrl())
-                                    .captureUrl(captureImagesUrls.get(i))
-                                    .build();
-                        })
-                        .toList();
+        List<WishCosmetics> wishCosmeticsList = request.stream().map(req -> {
+            //네이버 사진 or 첨부 사진 url 추출
+            String imgUrl = getImgUrl(req, directImageUrls);
+
+            return WishCosmetics.builder()
+                    .name(req.getName())
+                    .brand(req.getBrand())
+                    .memo(req.getMemo())
+                    .category(req.getCategory())
+                    .subCategory(req.getSubCategory())
+                    .feature(req.getFeature())
+                    .price(req.getPrice())
+                    .member(member)
+                    .imgUrl(imgUrl)
+                    .captureUrl(captureImageUrls.get(req.getCaptureImageIndex()))
+                    .build();
+        }).toList();
 
         //DB에 wishCosmetics 리스트를 모두 저장 -> 트랜잭션 분리
         return wishCosmeticsTxService.saveWishCosmeticsList(wishCosmeticsList).stream()
@@ -166,7 +170,7 @@ public class WishCosmeticsService {
     public WishCosmeticsResponse.ReadDetailDto readDetail(Member member, Long wishCosmeticsId) {
         WishCosmetics wishCosmetics = wishCosmeticsRepository
                 .findByIdAndMember(wishCosmeticsId, member)  //보안상 멤버도 꼭 같이 확인!
-                .orElseThrow(() -> new BusinessBaseException(ErrorCode.WISH_COSMETICS_NOT_FOUND));
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.WISH_NOT_FOUND));
 
         String productImageUrl = wishCosmetics.getImgUrl();
         if (productImageUrl != null && !productImageUrl.isEmpty() ) {
@@ -205,5 +209,57 @@ public class WishCosmeticsService {
                 .sorted(Map.Entry.comparingByKey()) // 인덱스 기준 정렬
                 .map(Map.Entry::getValue)
                 .toList();
+    }
+
+    //타입에 맞게 상품 이미지 추출
+    private String getImgUrl(WishCosmeticsRequest.CreateDetailDtoV2 req, List<String> directImageUrls) {
+        String imgUrl;
+        //첨부 사진인 경우
+        if (req.getProductImage().getType() == Type.DIRECT) {
+            Integer index = req.getProductImage().getDirectImageIndex();
+            //DIRECT 타입인데 이미지가 없으면 예외
+            if (directImageUrls.isEmpty()) {
+                throw new BusinessBaseException(ErrorCode.WISH_DIRECT_IMAGE_INVALID);
+            }
+            imgUrl = directImageUrls.get(index);
+        }
+        //네이버 사진인 경우
+        else {
+            imgUrl = req.getProductImage().getNaverImageUrl();
+        }
+        return imgUrl;
+    }
+
+    //첨부 사진 url 추출
+    private List<String> getDirectImageUrls(List<MultipartFile> directImages) {
+        List<String> directImageUrls;
+        //첨부 사진이 존재하면 s3 업로드 후 url 추출
+        if (directImages != null && !directImages.isEmpty()) {
+            directImageUrls = directImages.stream().map(img ->
+                    s3UtilService.upload(img, PRODUCT_DIRECTORY)
+            ).toList();
+        } else {
+            directImageUrls = new ArrayList<>();
+        }
+        return directImageUrls;
+    }
+
+    //파라미터 유효성 검증
+    private void validationParam(List<MultipartFile> captureImages, List<MultipartFile> directImages, List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+        int captureSize = (captureImages == null) ? 0 : captureImages.size();
+        int directSize = (directImages == null) ? 0 : directImages.size();
+
+        for (WishCosmeticsRequest.CreateDetailDtoV2 r : request) {
+            if (r.getCaptureImageIndex() < 0 || r.getCaptureImageIndex() >= captureSize) {
+                throw new BusinessBaseException(ErrorCode.WISH_CAPTURE_IMAGE_INVALID);
+            }
+            WishCosmeticsRequest.ProductImage p = r.getProductImage();
+            if (p.getType() == Type.DIRECT) {
+                //인덱스 범위가 올바르지 않은 경우
+                if (p.getDirectImageIndex() < 0 || p.getDirectImageIndex() >= directSize) {
+                    throw new BusinessBaseException(ErrorCode.WISH_DIRECT_IMAGE_INVALID);
+                }
+            }
+        }
     }
 }
