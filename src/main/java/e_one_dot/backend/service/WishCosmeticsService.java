@@ -25,6 +25,9 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class WishCosmeticsService {
+    private static final String CAPTURE_DIRECTORY = "capture_img";
+    private static final String PRODUCT_DIRECTORY = "product_img";
+
     private final S3UtilService s3UtilService;
     private final WishCosmeticsTxService wishCosmeticsTxService;
     private final WishCosmeticsRepository wishCosmeticsRepository;
@@ -38,7 +41,7 @@ public class WishCosmeticsService {
     public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmetics(Member member, List<MultipartFile> captureImages, List<WishCosmeticsRequest.CreateDetailDto> request) {
 
         //이미지 업로드, url 반환
-        List<String> captureImagesUrls = getCaptureImagesUrl(captureImages);
+        List<String> captureImagesUrls = getCaptureImagesUrl(captureImages, CAPTURE_DIRECTORY);
 
         //여러 요청을 각 각 WishCosmetics타입으로 변환해서 리스트로 만들기
         List<WishCosmetics> wishCosmeticsList =
@@ -69,6 +72,42 @@ public class WishCosmeticsService {
     }
 
     /**
+     * 위시 화장품 (여러 개) 저장
+     */
+    public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsDirect(Member member, List<MultipartFile> productDirectImage, List<WishCosmeticsRequest.CreateDetailDirectDto> request) {
+
+        //이미지 업로드, url 반환
+        List<String> imagesUrls = getCaptureImagesUrl(productDirectImage, PRODUCT_DIRECTORY);
+
+        //여러 요청을 각 각 WishCosmetics타입으로 변환해서 리스트로 만들기
+        List<WishCosmetics> wishCosmeticsList =
+                IntStream.range(0, request.size())
+                        .mapToObj(i -> {
+                            var wish = request.get(i);
+
+                            return WishCosmetics.builder()
+                                    .name(wish.getName())
+                                    .brand(wish.getBrand())
+                                    .memo(wish.getMemo())
+                                    .category(wish.getCategory())
+                                    .subCategory(wish.getSubCategory())
+                                    .feature(wish.getFeature())
+                                    .price(wish.getPrice())
+                                    .member(member)
+                                    .imgUrl(imagesUrls.get(i))
+                                    .captureUrl(null)  //직접 등록은 캡처 사진x
+                                    .build();
+                        })
+                        .toList();
+
+        //DB에 wishCosmetics 리스트를 모두 저장 -> 트랜잭션 분리
+        return wishCosmeticsTxService.saveWishCosmeticsList(wishCosmeticsList).stream()
+                .map(wishCosmetics -> WishCosmeticsResponse.CreateDetailDto.builder()
+                        .wishCosmeticsId(wishCosmetics.getId())
+                        .build()).toList();
+    }
+
+    /**
      * 위시 화장품 목록 조회
      */
     public Slice<WishCosmeticsResponse.ReadListDto> readList(Member member, String keyword, String category, String subCategory, Integer minPrice, Integer maxPrice, Long lastId, Integer size, String sort) {
@@ -81,7 +120,7 @@ public class WishCosmeticsService {
                         .productName(wishCosmetics.getName())
                         .category(wishCosmetics.getCategory())
                         .subCategory(wishCosmetics.getSubCategory())
-                        .productImageUrl(wishCosmetics.getImgUrl())
+                        .productImageUrl(wishCosmetics.getImgUrl().startsWith("product_img/")? getPublicUrl(wishCosmetics.getImgUrl()) : wishCosmetics.getImgUrl())
                         .build()
         );
     }
@@ -104,7 +143,7 @@ public class WishCosmeticsService {
                 .feature(wishCosmetics.getFeature())
                 .memo(wishCosmetics.getMemo())
                 .captureImageUrl(getPublicUrl(wishCosmetics.getCaptureUrl()))
-                .productImageUrl(wishCosmetics.getImgUrl())
+                .productImageUrl(wishCosmetics.getImgUrl().startsWith("product_img/")? getPublicUrl(wishCosmetics.getImgUrl()) : wishCosmetics.getImgUrl())
                 .build();
     }
 
@@ -112,16 +151,16 @@ public class WishCosmeticsService {
      * URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
      */
     private String getPublicUrl(String key) {
-        return "https://" + bucket + ".s3.amazonaws.com/" + key;
+        return key == null? null : "https://" + bucket + ".s3.amazonaws.com/" + key;
     }
 
     //S3에 캡처 이미지 병렬 업로드
-    private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages) {
+    private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages, String directory) {
         return IntStream.range(0, captureImages.size())
                 .parallel()
                 .mapToObj(i -> {
                     MultipartFile file = captureImages.get(i);
-                    return Map.entry(i, s3UtilService.upload(file, "capture_img"));
+                    return Map.entry(i, s3UtilService.upload(file, directory));
                 })
                 .sorted(Map.Entry.comparingByKey()) // 인덱스 기준 정렬
                 .map(Map.Entry::getValue)
