@@ -17,4 +17,9 @@ public class WishCosmeticsTxService {
     public List<WishCosmetics> saveWishCosmeticsList(List<WishCosmetics> wishCosmetics) {
         return wishCosmeticsRepository.saveAll(wishCosmetics);
     }
+
+    @Transactional
+    public WishCosmetics saveWishCosmetics(WishCosmetics wishCosmetics) {
+        return wishCosmeticsRepository.save(wishCosmetics);
+    }
 }

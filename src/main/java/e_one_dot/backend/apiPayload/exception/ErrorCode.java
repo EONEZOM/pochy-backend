@@ -36,6 +36,12 @@ public enum ErrorCode {
     S3_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "S3500", "S3 서버 에러"),
     S3_INVALID_FILE(HttpStatus.BAD_REQUEST, "S34001", "잘못된 이미지 파일입니다."),
 
+    //이미지 파일 관련
+    FILE_NULL(HttpStatus.BAD_REQUEST, "FILE4001", "이미지 파일이 없습니다."),
+    FILE_SIZE_INVALID(HttpStatus.BAD_REQUEST, "FILE4002", "이미지 파일 용량이 큽니다."),
+    FILE_EXTENSION_INVALID(HttpStatus.BAD_REQUEST, "FILE4003", "허용되지 않은 파일 확장자입니다."),
+    FILE_EXTENSION_NULL(HttpStatus.BAD_REQUEST, "FILE4004", "파일 확장자가 없습니다."),
+
     //WishCosmetics
     WISH_COSMETICS_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH404", "위시 화장품이 존재하지 않습니다."),
 
