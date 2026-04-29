@@ -73,6 +73,42 @@ public class WishCosmeticsService {
     }
 
     /**
+     * 위시 화장품 (여러 개) 저장 V2
+     */
+    public List<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsV2(Member member, List<MultipartFile> captureImages, List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+
+        //이미지 업로드, url 반환
+        List<String> captureImagesUrls = getCaptureImagesUrl(captureImages, CAPTURE_DIRECTORY);
+
+        //여러 요청을 각 각 WishCosmetics타입으로 변환해서 리스트로 만들기
+        List<WishCosmetics> wishCosmeticsList =
+                IntStream.range(0, request.size())
+                        .mapToObj(i -> {
+                            var wish = request.get(i);
+
+                            return WishCosmetics.builder()
+                                    .name(wish.getName())
+                                    .brand(wish.getBrand())
+                                    .memo(wish.getMemo())
+                                    .category(wish.getCategory())
+                                    .subCategory(wish.getSubCategory())
+                                    .feature(wish.getFeature())
+                                    .price(wish.getPrice())
+                                    .member(member)
+                                    .imgUrl(wish.getProductImageUrl())
+                                    .captureUrl(captureImagesUrls.get(i))
+                                    .build();
+                        })
+                        .toList();
+
+        //DB에 wishCosmetics 리스트를 모두 저장 -> 트랜잭션 분리
+        return wishCosmeticsTxService.saveWishCosmeticsList(wishCosmeticsList).stream()
+                .map(wishCosmetics -> WishCosmeticsResponse.CreateDetailDto.builder()
+                        .wishCosmeticsId(wishCosmetics.getId())
+                        .build()).toList();
+    }
+
+    /**
      * 위시 화장품 직접 등록(1장만 등록)
      */
     public WishCosmeticsResponse.CreateDetailDto createWishCosmeticsDirect(Member member, MultipartFile file, WishCosmeticsRequest.CreateDetailDirectDto request) {
@@ -107,15 +143,20 @@ public class WishCosmeticsService {
     public Slice<WishCosmeticsResponse.ReadListDto> readList(Member member, String keyword, String category, String subCategory, Integer minPrice, Integer maxPrice, Long lastId, Integer size, String sort) {
         Slice<WishCosmetics> slice = wishCosmeticsRepository.search(member, keyword, category, subCategory, minPrice, maxPrice, lastId, size, sort);
 
-        return slice.map(wishCosmetics ->
-                WishCosmeticsResponse.ReadListDto.builder()
-                        .wishCosmeticsId(wishCosmetics.getId())
-                        .brand(wishCosmetics.getBrand())
-                        .productName(wishCosmetics.getName())
-                        .category(wishCosmetics.getCategory())
-                        .subCategory(wishCosmetics.getSubCategory())
-                        .productImageUrl(wishCosmetics.getImgUrl().startsWith("product_img/")? getPublicUrl(wishCosmetics.getImgUrl()) : wishCosmetics.getImgUrl())
-                        .build()
+        return slice.map(wishCosmetics -> {
+            String productImageUrl = wishCosmetics.getImgUrl();
+            if (productImageUrl != null && !productImageUrl.isEmpty() ) {
+                productImageUrl = productImageUrl.startsWith("product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+            }
+            return WishCosmeticsResponse.ReadListDto.builder()
+                    .wishCosmeticsId(wishCosmetics.getId())
+                    .brand(wishCosmetics.getBrand())
+                    .productName(wishCosmetics.getName())
+                    .category(wishCosmetics.getCategory())
+                    .subCategory(wishCosmetics.getSubCategory())
+                    .productImageUrl(productImageUrl)
+                    .build();
+            }
         );
     }
 
