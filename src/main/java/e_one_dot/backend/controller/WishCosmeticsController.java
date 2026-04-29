@@ -42,6 +42,21 @@ public class WishCosmeticsController {
     }
 
     /**
+     * 위시 화장품 등록 V2
+     */
+    @Operation(
+            summary = "위시 화장품 스캔 등록 - 개선",
+            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품이 스캔되는 경우도 등록이 가능하도록 개선한 버전입니다."
+    )
+    @PostMapping("/v2")
+    public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmeticsV2(
+            @AuthUser Member member,
+            @RequestPart List<MultipartFile> captureImages,
+            @RequestPart List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsV2(member, captureImages, request));
+    }
+
+    /**
      * 위시 화장품 직접 등록
      */
     @Operation(
