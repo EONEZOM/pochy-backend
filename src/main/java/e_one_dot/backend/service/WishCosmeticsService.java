@@ -168,6 +168,11 @@ public class WishCosmeticsService {
                 .findByIdAndMember(wishCosmeticsId, member)  //보안상 멤버도 꼭 같이 확인!
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.WISH_COSMETICS_NOT_FOUND));
 
+        String productImageUrl = wishCosmetics.getImgUrl();
+        if (productImageUrl != null && !productImageUrl.isEmpty() ) {
+            productImageUrl = productImageUrl.startsWith("product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+        }
+
         return WishCosmeticsResponse.ReadDetailDto.builder()
                 .wishCosmeticsId(wishCosmetics.getId())
                 .productName(wishCosmetics.getName())
@@ -177,8 +182,8 @@ public class WishCosmeticsService {
                 .price(wishCosmetics.getPrice())
                 .feature(wishCosmetics.getFeature())
                 .memo(wishCosmetics.getMemo())
-                .captureImageUrl(getPublicUrl(wishCosmetics.getCaptureUrl()))
-                .productImageUrl(wishCosmetics.getImgUrl().startsWith("product_img/")? getPublicUrl(wishCosmetics.getImgUrl()) : wishCosmetics.getImgUrl())
+                .captureImageUrl(wishCosmetics.getCaptureUrl() == null? null : getPublicUrl(wishCosmetics.getCaptureUrl()))
+                .productImageUrl(productImageUrl)
                 .build();
     }
 
