@@ -18,6 +18,7 @@ docker run -d -p 8080:8080 \
   --name pochy \
   --restart always \
   --env-file /home/ubuntu/.env \
+  --e TZ=Asia/Seoul \
   538747156157.dkr.ecr.ap-northeast-2.amazonaws.com/eonezome/pouchy:latest
 
 # 안 쓰는 이미지 삭제
