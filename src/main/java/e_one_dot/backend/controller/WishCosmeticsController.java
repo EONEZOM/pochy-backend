@@ -27,11 +27,11 @@ public class WishCosmeticsController {
     private final WishCosmeticsService wishCosmeticsService;
 
     /**
-     * 위시 화장품 저장 - 여러 개 저장 가능
+     * 위시 화장품 등록 - 여러 개 가능
      */
     @Operation(
-            summary = "위시 화장품 저장",
-            description = "여러 개의 위시 화장품과 캡처 이미지를 저장합니다."
+            summary = "위시 화장품 스캔 등록",
+            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다."
     )
     @PostMapping
     public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmetics(
@@ -39,6 +39,25 @@ public class WishCosmeticsController {
                                    @RequestPart List<MultipartFile> captureImages,
                                    @RequestPart List<WishCosmeticsRequest.CreateDetailDto> request) {
         return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmetics(member, captureImages, request));
+    }
+
+    /**
+     * 위시 화장품 직접 등록
+     */
+    @Operation(
+            summary = "위시 화장품 직접 등록",
+            description = "위시 화장품을 직접 등록합니다.",
+            parameters = {
+                @Parameter(name = "productDirectImage", description = "사용자가 직접 등록한 이미지 파일이 존재한다면 여기에 담아주세요"),
+                @Parameter(name = "request", description = "네이버 이미지 url은 여기에 담아주세요")
+    }
+    )
+    @PostMapping("/direct")
+    public ApiResponseDTO<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsDirect(
+            @AuthUser Member member,
+            @RequestPart(required = false) MultipartFile productDirectImage,
+            @RequestPart WishCosmeticsRequest.CreateDetailDirectDto request) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsDirect(member, productDirectImage, request));
     }
 
     /**
