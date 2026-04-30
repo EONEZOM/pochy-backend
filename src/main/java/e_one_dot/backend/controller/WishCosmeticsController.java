@@ -122,7 +122,20 @@ public class WishCosmeticsController {
     )
     @GetMapping("/{wishCosmeticsId}")
     public ApiResponseDTO<WishCosmeticsResponse.ReadDetailDto> readWishCosmeticsDetail(@AuthUser Member member, @PathVariable Long wishCosmeticsId) {
-
         return ApiResponseDTO.onSuccess(wishCosmeticsService.readDetail(member, wishCosmeticsId));
+    }
+
+    /**
+     * 위시 화장품 수정
+     */
+    @PatchMapping("/{wishCosmeticsId}")
+    public ApiResponseDTO<WishCosmeticsResponse.UpdateDto> updateWishCosmetics(
+            @AuthUser Member member,
+            @PathVariable Long wishCosmeticsId,
+            @RequestPart(required = false) MultipartFile productDirectImage,  //상품 이미지(네이버url or 첨부)
+            @RequestPart(required = false) MultipartFile captureImage,  //캡처 이미지
+            @RequestPart WishCosmeticsRequest.UpdateDto request
+    ) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.updateWishCosmetics(member, wishCosmeticsId, productDirectImage, captureImage, request));
     }
 }

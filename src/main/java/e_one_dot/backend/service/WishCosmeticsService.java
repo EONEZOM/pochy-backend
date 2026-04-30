@@ -25,7 +25,7 @@ import java.util.stream.IntStream;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+//@Transactional(readOnly = true)
 public class WishCosmeticsService {
     //s3 버킷 폴더
     private static final String CAPTURE_DIRECTORY = "capture_img";
@@ -159,6 +159,7 @@ public class WishCosmeticsService {
                     .category(wishCosmetics.getCategory())
                     .subCategory(wishCosmetics.getSubCategory())
                     .productImageUrl(productImageUrl)
+                    .price(wishCosmetics.getPrice())
                     .build();
             }
         );
@@ -192,8 +193,30 @@ public class WishCosmeticsService {
     }
 
     /**
-     * URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
+     * 위시 화장품 수정
      */
+    public WishCosmeticsResponse.UpdateDto updateWishCosmetics(Member member, Long wishCosmeticsId, MultipartFile productDirectImage, MultipartFile captureImage, WishCosmeticsRequest.UpdateDto request) {
+        //상품 이미지 업로드, url 반환
+        String imageUrl = request.getNaverImageUrl();
+        if (productDirectImage != null && !productDirectImage.isEmpty()) {
+            imageUrl = s3UtilService.upload(productDirectImage, PRODUCT_DIRECTORY);
+        }
+
+        //캡처 사진 업로드, url 반환
+        String captureUrl = null;
+        if (captureImage != null && !captureImage.isEmpty()) {
+            captureUrl = s3UtilService.upload(captureImage, CAPTURE_DIRECTORY);
+        }
+
+        //수정 트랜잭션
+        wishCosmeticsTxService.updateWishCosmetics(member, wishCosmeticsId, request, imageUrl, captureUrl);
+        return WishCosmeticsResponse.UpdateDto.builder()
+                .wishCosmeticsId(wishCosmeticsId)
+                .build();
+    }
+
+    //=============================================================================================
+    //URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
     private String getPublicUrl(String key) {
         return key == null? null : "https://" + bucket + ".s3.amazonaws.com/" + key;
     }

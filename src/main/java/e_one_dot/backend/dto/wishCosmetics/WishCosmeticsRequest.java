@@ -77,4 +77,21 @@ public class WishCosmeticsRequest {
         private String memo;
         private String naverImageUrl;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    //위시 화장품 수정 dto
+    public static class UpdateDto {
+
+        private String name;
+        private String brand;
+        private String category;
+        private String subCategory;
+        private int price;
+        private String feature;
+        private String memo;
+        private String naverImageUrl;
+    }
 }

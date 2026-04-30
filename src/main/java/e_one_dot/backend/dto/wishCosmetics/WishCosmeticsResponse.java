@@ -26,6 +26,7 @@ public class WishCosmeticsResponse {
         private String category;
         private String subCategory;
         private String productImageUrl;
+        private int price;
     }
 
     @Getter
@@ -43,5 +44,13 @@ public class WishCosmeticsResponse {
         private int price;
         private String productImageUrl;
         private String captureImageUrl;
+    }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UpdateDto {
+        private Long wishCosmeticsId;
     }
 }
