@@ -9,6 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
+@Table(name = "nicknamenoun")
 public class NicknameNoun {
 
     @Id
