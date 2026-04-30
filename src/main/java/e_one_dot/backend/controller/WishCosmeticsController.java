@@ -47,18 +47,15 @@ public class WishCosmeticsController {
      */
     @Operation(
             summary = "위시 화장품 스캔 등록 - 수정한 버전",
-            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품 스캔 등록과 상품 사진 직접 등록이 가능한 버전입니다.",
-            parameters = {
-                    @Parameter(name = "captureImages", description = "캡처 이미지 파일 리스트"),
-                    @Parameter(name = "directImages", description = "네이버 대신 직접 첨부한 상품 이미지 파일 리스트"),
-                    @Parameter(name = "request", description = "type은 NAVER(네이버 사진)/DIRECT(직접 첨부한 사진), type이 NAVER일 경우 naverImageUrl을 보내야 함, type이 DIRECT일 경우 directImageIndex를 보내야함(directImageIndex = directImages의 인덱스")
-            }
-    )
+            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품 스캔 등록과 상품 사진 직접 등록이 가능한 버전입니다.")
     @PostMapping("/v2")
     public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmeticsV2(
             @AuthUser Member member,
+            @Parameter(description = "캡처 이미지 파일 리스트")
             @RequestPart List<MultipartFile> captureImages,
+            @Parameter(description = "네이버 대신 직접 첨부한 상품 이미지 파일 리스트")
             @RequestPart(required = false) List<MultipartFile> directImages,
+            @Parameter(description = "type은 NAVER/DIRECT, NAVER일 경우 naverImageUrl, DIRECT일 경우 directImageIndex 필요")
             @RequestPart @Valid List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
         return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsV2(member, captureImages, directImages, request));
     }
@@ -68,16 +65,14 @@ public class WishCosmeticsController {
      */
     @Operation(
             summary = "위시 화장품 직접 등록",
-            description = "위시 화장품을 직접 등록합니다.",
-            parameters = {
-                @Parameter(name = "productDirectImage", description = "사용자가 직접 등록한 이미지 파일이 존재한다면 여기에 담아주세요"),
-                @Parameter(name = "request", description = "네이버 이미지 url은 여기에 담아주세요")
-    }
+            description = "위시 화장품을 직접 등록합니다."
     )
     @PostMapping("/direct")
     public ApiResponseDTO<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsDirect(
             @AuthUser Member member,
+            @Parameter(description = "사용자가 직접 등록한 이미지 파일이 존재한다면 여기에 담아주세요")
             @RequestPart(required = false) MultipartFile productDirectImage,
+            @Parameter(description = "네이버 이미지 url은 여기에 담아주세요")
             @RequestPart WishCosmeticsRequest.CreateDetailDirectDto request) {
         return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsDirect(member, productDirectImage, request));
     }
