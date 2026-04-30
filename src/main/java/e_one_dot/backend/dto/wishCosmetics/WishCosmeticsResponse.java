@@ -26,6 +26,7 @@ public class WishCosmeticsResponse {
         private String category;
         private String subCategory;
         private String productImageUrl;
+        private String captureImageUrl;
         private int price;
     }
 

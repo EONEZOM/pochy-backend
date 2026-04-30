@@ -149,8 +149,12 @@ public class WishCosmeticsService {
 
         return slice.map(wishCosmetics -> {
             String productImageUrl = wishCosmetics.getImgUrl();
+            String captureImageUrl = wishCosmetics.getCaptureUrl();
             if (productImageUrl != null && !productImageUrl.isEmpty() ) {
                 productImageUrl = productImageUrl.startsWith("product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+            }
+            if (captureImageUrl != null && !captureImageUrl.isEmpty() ) {
+                captureImageUrl = captureImageUrl.startsWith("capture_img/")? getPublicUrl(captureImageUrl) : captureImageUrl;
             }
             return WishCosmeticsResponse.ReadListDto.builder()
                     .wishCosmeticsId(wishCosmetics.getId())
@@ -159,6 +163,7 @@ public class WishCosmeticsService {
                     .category(wishCosmetics.getCategory())
                     .subCategory(wishCosmetics.getSubCategory())
                     .productImageUrl(productImageUrl)
+                    .captureImageUrl(captureImageUrl)
                     .price(wishCosmetics.getPrice())
                     .build();
             }
