@@ -139,4 +139,17 @@ public class MemberService {
                 .refreshToken(refreshToken)
                 .build();
     }
+
+    // 회원 탈퇴
+    @Transactional
+    public void withdraw(Long memberId) {
+        // 회원 존재 여부 확인
+        Member member = memberRepository.findById(memberId).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+
+        // Redis에서 리프레시 토큰 삭제 (로그아웃 효과)
+        refreshTokenService.deleteRefreshToken(member.getEmail());
+
+        // DB에서 회원 정보 삭제 (Hard Delete 방식)
+        memberRepository.delete(member);
+    }
 }
