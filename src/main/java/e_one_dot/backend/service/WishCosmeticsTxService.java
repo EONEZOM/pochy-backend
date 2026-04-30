@@ -30,7 +30,7 @@ public class WishCosmeticsTxService {
     @Transactional
     public void updateWishCosmetics(Member member, Long wishCosmeticsId, WishCosmeticsRequest.UpdateDto request, String productUrl, String captureUrl) {
         WishCosmetics wishCosmetics = wishCosmeticsRepository.findByIdAndMember(wishCosmeticsId, member)
-                .orElseThrow(() -> new BusinessBaseException(ErrorCode.WISH_COSMETICS_NOT_FOUND));
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.WISH_NOT_FOUND));
         wishCosmetics.updateWishCosmetics(request, productUrl, captureUrl);
     }
 }

@@ -159,6 +159,7 @@ public class WishCosmeticsService {
                     .category(wishCosmetics.getCategory())
                     .subCategory(wishCosmetics.getSubCategory())
                     .productImageUrl(productImageUrl)
+                    .price(wishCosmetics.getPrice())
                     .build();
             }
         );
