@@ -1,5 +1,7 @@
 package e_one_dot.backend.domain.entity;
 
+import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
+import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -43,4 +45,20 @@ public class WishCosmetics extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
+
+    public void updateWishCosmetics(WishCosmeticsRequest.UpdateDto request, String imgUrl, String captureUrl) {
+        this.name = request.getName();
+        this.brand = request.getBrand();
+        this.category = request.getCategory();
+        this.subCategory = request.getSubCategory();
+        this.price = request.getPrice();
+        this.feature = request.getFeature();
+        this.memo = request.getMemo();
+        if (imgUrl != null) {
+            this.imgUrl = imgUrl;
+        }
+        if (captureUrl != null) {
+            this.captureUrl = captureUrl;
+        }
+    }
 }

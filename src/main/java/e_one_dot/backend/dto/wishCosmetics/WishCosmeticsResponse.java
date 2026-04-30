@@ -44,4 +44,12 @@ public class WishCosmeticsResponse {
         private String productImageUrl;
         private String captureImageUrl;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UpdateDto {
+        private Long wishCosmeticsId;
+    }
 }
