@@ -144,6 +144,7 @@ public class WishCosmeticsService {
     /**
      * 위시 화장품 목록 조회
      */
+    @Transactional(readOnly = true)
     public Slice<WishCosmeticsResponse.ReadListDto> readList(Member member, String keyword, String category, String subCategory, Integer minPrice, Integer maxPrice, Long lastId, Integer size, String sort) {
         Slice<WishCosmetics> slice = wishCosmeticsRepository.search(member, keyword, category, subCategory, minPrice, maxPrice, lastId, size, sort);
 
@@ -173,6 +174,7 @@ public class WishCosmeticsService {
     /**
      * 위시 화장품 상세 조회
      */
+    @Transactional(readOnly = true)
     public WishCosmeticsResponse.ReadDetailDto readDetail(Member member, Long wishCosmeticsId) {
         WishCosmetics wishCosmetics = wishCosmeticsRepository
                 .findByIdAndMember(wishCosmeticsId, member)  //보안상 멤버도 꼭 같이 확인!
@@ -219,6 +221,20 @@ public class WishCosmeticsService {
                 .wishCosmeticsId(wishCosmeticsId)
                 .build();
     }
+
+    /**
+     * 위시 화장품 다중 삭제
+     */
+    @Transactional
+    public void deleteWishCosmetics(Member member, WishCosmeticsRequest.DeleteDto request) {
+        //벌크 연산이긴 한데 영속화 안돼서 주의해야함
+        int deletedCount = wishCosmeticsRepository.deleteByMemberAndIdIn(member, request.getWishCosmeticsIds());
+        //삭제된 건수와 요청 id 개수가 다르면 없는 id를 요청한 것이므로 실패
+        if (deletedCount != request.getWishCosmeticsIds().size()) {
+            throw new BusinessBaseException(ErrorCode.WISH_NOT_FOUND);
+        }
+    }
+
 
     //=============================================================================================
     //URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
