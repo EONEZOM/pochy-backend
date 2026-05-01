@@ -102,17 +102,22 @@ public class MemberService {
         // 카카오 고유 ID(socialId)를 통해 기존 가입 여부 확인
         boolean[] isNew = {false};
 
-        // DB에서 조회
+        // DB에서 조회해서 계정을 가져와. 근데 없으면 가입시켜
+        // 이메일 가입자와 동일하다면 다 스킵해
         Member member = memberRepository.findBySocialIdAndJoinType(userInfo.getId(), JoinType.KAKAO)
                 .orElseGet(() -> {
                     isNew[0] = true;
+
+                    // userInfo에서 이메일을 가져와
                     String email = userInfo.getKakao_account().getEmail();
                     if (email == null) {
-                        email = "KAKAO_" + userInfo.getId() + "@temp.com"; // 임시 이메일 생성 예시
+                        email = "KAKAO_" + userInfo.getId() + "@temp.com"; // 임시 이메일 생성
                     }
 
+                    // 랜덤 닉네임 가져와
                     String nickname = nicknameService.generateRandomNickname();
 
+                    // 멤버로 저장해
                     return memberRepository.save(Member.builder()
                             .socialId(userInfo.getId())
                             .email(email)
