@@ -7,6 +7,7 @@ import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.enums.JoinType;
 import e_one_dot.backend.domain.enums.Role;
 import e_one_dot.backend.dto.MemberAuthResponse;
+import e_one_dot.backend.dto.oauth.KakaoUserInfoResponseDto;
 import e_one_dot.backend.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -93,5 +94,49 @@ public class MemberService {
     // 이메일로 회원 엔티티를 찾아주는 메서드
     public Member findByEmail(String email) {
         return memberRepository.findByEmail(email).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+    }
+
+    // 카카오 로그인
+    @Transactional
+    public MemberAuthResponse loginOrSignupWithKakao(KakaoUserInfoResponseDto userInfo) {
+        // 카카오 고유 ID(socialId)를 통해 기존 가입 여부 확인
+        boolean[] isNew = {false};
+
+        // DB에서 조회
+        Member member = memberRepository.findBySocialIdAndJoinType(userInfo.getId(), JoinType.KAKAO)
+                .orElseGet(() -> {
+                    isNew[0] = true;
+                    String email = userInfo.getKakao_account().getEmail();
+                    if (email == null) {
+                        email = "KAKAO_" + userInfo.getId() + "@temp.com"; // 임시 이메일 생성 예시
+                    }
+
+                    String nickname = nicknameService.generateRandomNickname();
+
+                    return memberRepository.save(Member.builder()
+                            .socialId(userInfo.getId())
+                            .email(email)
+                            .nickname(nickname)
+                            .profileImgUrl(userInfo.getKakao_account().getProfile().getProfile_image_url())
+                            .role(Role.GUEST) // 처음엔 GUEST로 시작해서 닉네임 설정 유도
+                            .joinType(JoinType.KAKAO)
+                            .pushNotice(true)
+                            .build());
+                });
+
+        // 서비스용 토큰 생성 및 로그인 처리
+        String accessToken = jwtTokenProvider.createToken(member.getEmail());
+        String refreshToken = jwtTokenProvider.createRefreshToken(member.getEmail());
+
+        // Redis에 리프레시 토큰 저장
+        refreshTokenService.saveRefreshToken(member.getEmail(), refreshToken, 30);
+
+        return MemberAuthResponse.builder()
+                .email(member.getEmail())
+                .nickname(member.getNickname())
+                .isNewMember(isNew[0])
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .build();
     }
 }

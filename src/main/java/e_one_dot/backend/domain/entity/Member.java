@@ -22,6 +22,11 @@ public class Member extends BaseEntity{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long member_id;
 
+    // 카카오 고유 ID 저장 (Long 타입으로 넘어옵니다)
+    // 소셜 로그인 아이디는 unique해야 중복 가입을 방지할 수 있습니다.
+    @Column(unique = true)
+    private Long socialId;
+
     @Column(nullable = false, unique = true)
     private String email;
     @Column(nullable = false, unique = true)

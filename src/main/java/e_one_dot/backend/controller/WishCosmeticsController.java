@@ -9,6 +9,7 @@ import e_one_dot.backend.service.WishCosmeticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -27,11 +28,11 @@ public class WishCosmeticsController {
     private final WishCosmeticsService wishCosmeticsService;
 
     /**
-     * 위시 화장품 저장 - 여러 개 저장 가능
+     * 위시 화장품 등록 - 여러 개 가능
      */
     @Operation(
-            summary = "위시 화장품 저장",
-            description = "여러 개의 위시 화장품과 캡처 이미지를 저장합니다."
+            summary = "위시 화장품 스캔 등록",
+            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다."
     )
     @PostMapping
     public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmetics(
@@ -39,6 +40,41 @@ public class WishCosmeticsController {
                                    @RequestPart List<MultipartFile> captureImages,
                                    @RequestPart List<WishCosmeticsRequest.CreateDetailDto> request) {
         return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmetics(member, captureImages, request));
+    }
+
+    /**
+     * 위시 화장품 등록 V2
+     */
+    @Operation(
+            summary = "위시 화장품 스캔 등록 - 수정한 버전",
+            description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품 스캔 등록과 상품 사진 직접 등록이 가능한 버전입니다.")
+    @PostMapping("/v2")
+    public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmeticsV2(
+            @AuthUser Member member,
+            @Parameter(description = "캡처 이미지 파일 리스트")
+            @RequestPart List<MultipartFile> captureImages,
+            @Parameter(description = "네이버 대신 직접 첨부한 상품 이미지 파일 리스트")
+            @RequestPart(required = false) List<MultipartFile> directImages,
+            @Parameter(description = "type은 NAVER/DIRECT, NAVER일 경우 naverImageUrl, DIRECT일 경우 directImageIndex 필요")
+            @RequestPart @Valid List<WishCosmeticsRequest.CreateDetailDtoV2> request) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsV2(member, captureImages, directImages, request));
+    }
+
+    /**
+     * 위시 화장품 직접 등록
+     */
+    @Operation(
+            summary = "위시 화장품 직접 등록",
+            description = "위시 화장품을 직접 등록합니다."
+    )
+    @PostMapping("/direct")
+    public ApiResponseDTO<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsDirect(
+            @AuthUser Member member,
+            @Parameter(description = "사용자가 직접 등록한 이미지 파일이 존재한다면 여기에 담아주세요")
+            @RequestPart(required = false) MultipartFile productDirectImage,
+            @Parameter(description = "네이버 이미지 url은 여기에 담아주세요")
+            @RequestPart WishCosmeticsRequest.CreateDetailDirectDto request) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.createWishCosmeticsDirect(member, productDirectImage, request));
     }
 
     /**
@@ -86,7 +122,37 @@ public class WishCosmeticsController {
     )
     @GetMapping("/{wishCosmeticsId}")
     public ApiResponseDTO<WishCosmeticsResponse.ReadDetailDto> readWishCosmeticsDetail(@AuthUser Member member, @PathVariable Long wishCosmeticsId) {
-
         return ApiResponseDTO.onSuccess(wishCosmeticsService.readDetail(member, wishCosmeticsId));
+    }
+
+    /**
+     * 위시 화장품 수정
+     */
+    @Operation(
+            summary = "위시 화장품 수정",
+            description = "특정 위시 화장품의 상세 정보를 수정합니다."
+    )
+    @PatchMapping("/{wishCosmeticsId}")
+    public ApiResponseDTO<WishCosmeticsResponse.UpdateDto> updateWishCosmetics(
+            @AuthUser Member member,
+            @PathVariable Long wishCosmeticsId,
+            @RequestPart(required = false) MultipartFile productDirectImage,  //상품 이미지(네이버url or 첨부)
+            @RequestPart(required = false) MultipartFile captureImage,  //캡처 이미지
+            @RequestPart WishCosmeticsRequest.UpdateDto request
+    ) {
+        return ApiResponseDTO.onSuccess(wishCosmeticsService.updateWishCosmetics(member, wishCosmeticsId, productDirectImage, captureImage, request));
+    }
+
+    /**
+     * 위시 화장품 다중 삭제
+     */
+    @Operation(
+            summary = "위시 화장품 삭제",
+            description = "위시 화장품을 다중 삭제합니다."
+    )
+    @DeleteMapping
+    public ApiResponseDTO<String> deleteWishCosmetics(@AuthUser Member member, @RequestBody @Valid WishCosmeticsRequest.DeleteDto request) {
+        wishCosmeticsService.deleteWishCosmetics(member, request);
+        return ApiResponseDTO.onSuccess("위시 화장품 삭제 성공");
     }
 }
