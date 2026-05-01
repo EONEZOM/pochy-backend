@@ -17,4 +17,6 @@ public interface WishCosmeticsRepository extends JpaRepository<WishCosmetics, Lo
     Optional<WishCosmetics> findByIdAndMember(Long id, Member member);
 
     List<WishCosmetics> findTop6ByMemberOrderByCreatedDateDesc(Member member);
+
+    int deleteByMemberAndIdIn(Member member, List<Long> ids);  //벌크연산, 영속화, cascade 적용 안됨 주의
 }

@@ -3,6 +3,7 @@ package e_one_dot.backend.dto.wishCosmetics;
 import e_one_dot.backend.dto.wishCosmetics.customValid.ValidProductImage;
 import jakarta.persistence.Column;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
@@ -10,6 +11,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class WishCosmeticsRequest {
@@ -93,5 +95,15 @@ public class WishCosmeticsRequest {
         private String feature;
         private String memo;
         private String naverImageUrl;
+    }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    //위시 화장품 삭제 dto
+    public static class DeleteDto {
+        @NotEmpty(message = "삭제할 위시 화장품을 선택해주세요")
+        private List<Long> wishCosmeticsIds;
     }
 }
