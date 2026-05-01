@@ -28,7 +28,7 @@ public class MyCosmeticsService {
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final S3UtilService s3UtilService;
 
-    @Value("${aws.s3.bucket-name")
+    @Value("${aws.s3.bucket-name}")
     private String bucket;
 
     /*
