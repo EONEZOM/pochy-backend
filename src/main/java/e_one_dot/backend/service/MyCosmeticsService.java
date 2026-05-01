@@ -28,9 +28,6 @@ public class MyCosmeticsService {
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final S3UtilService s3UtilService;
 
-    @Value("${aws.s3.bucket-name")
-    private String bucket;
-
     /*
     * 내 화장품 여러 개 일괄 등록
     * */
