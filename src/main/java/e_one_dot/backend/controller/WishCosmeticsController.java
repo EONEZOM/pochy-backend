@@ -128,6 +128,10 @@ public class WishCosmeticsController {
     /**
      * 위시 화장품 수정
      */
+    @Operation(
+            summary = "위시 화장품 수정",
+            description = "특정 위시 화장품의 상세 정보를 수정합니다."
+    )
     @PatchMapping("/{wishCosmeticsId}")
     public ApiResponseDTO<WishCosmeticsResponse.UpdateDto> updateWishCosmetics(
             @AuthUser Member member,
@@ -137,5 +141,18 @@ public class WishCosmeticsController {
             @RequestPart WishCosmeticsRequest.UpdateDto request
     ) {
         return ApiResponseDTO.onSuccess(wishCosmeticsService.updateWishCosmetics(member, wishCosmeticsId, productDirectImage, captureImage, request));
+    }
+
+    /**
+     * 위시 화장품 다중 삭제
+     */
+    @Operation(
+            summary = "위시 화장품 삭제",
+            description = "위시 화장품을 다중 삭제합니다."
+    )
+    @DeleteMapping
+    public ApiResponseDTO<String> deleteWishCosmetics(@AuthUser Member member, @RequestBody @Valid WishCosmeticsRequest.DeleteDto request) {
+        wishCosmeticsService.deleteWishCosmetics(member, request);
+        return ApiResponseDTO.onSuccess("위시 화장품 삭제 성공");
     }
 }
