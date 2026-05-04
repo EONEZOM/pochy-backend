@@ -23,18 +23,46 @@ public class MyCosmeticsController {
     private final MemberService memberService;
 
     /**
+     * [V2] 내 화장품 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
+     */
+    @PostMapping(value = "/v2", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponseDTO<List<Long>> registerV2(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
+            @RequestPart(value = "directImages", required = false) List<MultipartFile> directImages, // 직접 업로드 이미지 추가
+            @RequestPart(value = "data") MyCosmeticsRequestDTO.MyCosmeticsListRequestDtoV2 requestDto) { // V2용 DTO 사용
+
+        String email = userDetails.getUsername();
+        System.out.println("컨트롤러 V2 넘어온 이메일 값: [" + email + "]");
+
+        // 토큰에서 추출한 이메일로 실제 DB의 Member 엔티티 조회
+        Member member = memberService.findByEmail(email);
+
+        // 서비스의 V2 일괄 등록 메서드 호출
+        List<Long> savedIds = myCosmeticsService.registerListV2(
+                member,
+                captureImages,
+                directImages,
+                requestDto.cosmetics()
+        );
+
+        return ApiResponseDTO.onSuccess(savedIds);
+    }
+
+    /**
     * 내 화장품 일괄 등록
     * */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
-            @RequestPart(value = "data")
+            @RequestPart(value = "data") MyCosmeticsRequestDTO.MyCosmeticsListRequestDTO requestDto) {
+           /* @RequestPart(value = "data")
             @io.swagger.v3.oas.annotations.Parameter(
                     content = @io.swagger.v3.oas.annotations.media.Content(
                             mediaType = MediaType.APPLICATION_JSON_VALUE
                     )
-            ) List<MyCosmeticsRequestDTO> dtos) {
+            ) List<MyCosmeticsRequestDTO> dtos) {*/
 
         String email = userDetails.getUsername();
 
@@ -46,7 +74,7 @@ public class MyCosmeticsController {
         Member member = memberService.findByEmail(email);
 
         // 서비스의 일괄 등록 메서드 호출
-        List<Long> savedIds = myCosmeticsService.registerList(member, captureImages, dtos);
+        List<Long> savedIds = myCosmeticsService.registerList(member, captureImages, requestDto.cosmetics());
 
         return ApiResponseDTO.onSuccess(savedIds);
     }
