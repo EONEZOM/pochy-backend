@@ -28,7 +28,7 @@ public class WishCosmeticsController {
     private final WishCosmeticsService wishCosmeticsService;
 
     /**
-     * 위시 화장품 등록 - 여러 개 가능
+     * 위시 화장품 등록 - 여러 개 가능  
      */
     @Operation(
             summary = "위시 화장품 스캔 등록",

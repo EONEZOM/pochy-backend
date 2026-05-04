@@ -25,8 +25,96 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MyCosmeticsService {
+
+    private static final String CAPTURE_DIRECTORY = "my_cosmetics_capture";
+    private static final String PRODUCT_DIRECTORY = "my_product_img"; // 직접 업로드용 폴더
+
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final S3UtilService s3UtilService;
+
+    /**
+     * [V2] 내 화장품 여러 개 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
+     */
+    @Transactional
+    public List<Long> registerListV2(Member member,
+                                     List<MultipartFile> captureImages,
+                                     List<MultipartFile> directImages,
+                                     List<MyCosmeticsRequestDTO.CreateDetailDtoV2> requestList) {
+
+        // 1. 인덱스 유효성 검증 (팀원 로직 이식)
+        validationParam(captureImages, directImages, requestList);
+
+        // 2. 캡처 이미지 및 직접 등록 이미지 S3 업로드
+        List<String> captureImageUrls = getCaptureImagesUrl(captureImages);
+        List<String> directImageUrls = getDirectImageUrls(directImages);
+
+        // 3. 엔티티 변환 (인덱스 매핑 로직 포함)
+        List<MyCosmetics> myCosmeticsList = requestList.stream().map(req -> {
+
+            // 이미지 소스 결정: DIRECT 타입이면 업로드된 URL 리스트에서 인덱스로 찾음
+            String finalImgUrl = "DIRECT".equals(req.type())
+                    ? directImageUrls.get(req.directImageIndex())
+                    : req.naverImageUrl();
+
+            return MyCosmetics.builder()
+                    .name(req.name())
+                    .brand(req.brand())
+                    .category(req.category())
+                    .subCategory(req.subCategory())
+                    .feature(req.feature())
+                    .memo(req.memo())
+                    .imgUrl(finalImgUrl)
+                    .captureUrl(captureImageUrls.get(req.captureImageIndex()))
+                    .member(member)
+                    .build();
+        }).toList();
+
+        return myCosmeticsRepository.saveAll(myCosmeticsList).stream()
+                .map(MyCosmetics::getId)
+                .toList();
+    }
+
+    // --- 헬퍼 메서드 영역 ---
+
+    /**
+     * 파라미터 인덱스 유효성 검증
+     */
+    private void validationParam(List<MultipartFile> captureImages, List<MultipartFile> directImages, List<MyCosmeticsRequestDTO.CreateDetailDtoV2> request) {
+        int capSize = (captureImages == null) ? 0 : captureImages.size();
+        int dirSize = (directImages == null) ? 0 : directImages.size();
+
+        for (var r : request) {
+            if (r.captureImageIndex() < 0 || r.captureImageIndex() >= capSize) {
+                throw new BusinessBaseException(ErrorCode.BAD_REQUEST); // 캡처 이미지 인덱스 오류
+            }
+            if ("DIRECT".equals(r.type())) {
+                if (r.directImageIndex() < 0 || r.directImageIndex() >= dirSize) {
+                    throw new BusinessBaseException(ErrorCode.BAD_REQUEST); // 직접 등록 이미지 인덱스 오류
+                }
+            }
+        }
+    }
+
+    /**
+     * S3에 캡처 이미지를 병렬로 업로드 (도련님의 기존 로직 활용)
+     */
+    private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages) {
+        if (captureImages == null || captureImages.isEmpty()) return List.of();
+        return IntStream.range(0, captureImages.size())
+                .parallel()
+                .mapToObj(i -> Map.entry(i, s3UtilService.upload(captureImages.get(i), CAPTURE_DIRECTORY)))
+                .sorted(Map.Entry.comparingByKey())
+                .map(Map.Entry::getValue)
+                .toList();
+    }
+    private List<String> getDirectImageUrls(List<MultipartFile> directImages) {
+        if (directImages == null || directImages.isEmpty()) {
+            return List.of();
+        }
+        return directImages.stream()
+                .map(file -> s3UtilService.upload(file, PRODUCT_DIRECTORY))
+                .toList();
+    }
 
     /*
     * 내 화장품 여러 개 일괄 등록
@@ -62,7 +150,7 @@ public class MyCosmeticsService {
 
     /**
      * S3에 이미지를 병렬로 업로드하는 헬퍼 메서드
-     */
+
     private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages) {
         if (captureImages == null || captureImages.isEmpty()) return List.of();
 
@@ -77,6 +165,7 @@ public class MyCosmeticsService {
                 .map(Map.Entry::getValue)
                 .toList();
     }
+     */
 
     public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, String keyword, String category,
                                                        String subCategory, Long lastId, Integer size, String sort) {
