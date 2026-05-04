@@ -115,6 +115,8 @@ public class MyCosmeticsService {
                 .map(file -> s3UtilService.upload(file, PRODUCT_DIRECTORY))
                 .toList();
     }
+    @Value("${aws.s3.bucket-name}")
+    private String bucket;
 
     /*
     * 내 화장품 여러 개 일괄 등록
