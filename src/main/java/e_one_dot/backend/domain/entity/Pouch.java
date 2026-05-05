@@ -11,11 +11,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Combination extends BaseEntity {
+public class Pouch extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "combination_id")
+    @Column(name = "pouch_id")
     private Long id;
 
     private String name;
@@ -31,4 +31,8 @@ public class Combination extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "feed_pouch_id")
+    private FeedPouch feedPouch;
 }
