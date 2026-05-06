@@ -8,6 +8,7 @@ import e_one_dot.backend.dto.MyCosmeticsResponseDTO;
 import e_one_dot.backend.service.MagicLinkService;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.MyCosmeticsService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.MediaType;
@@ -30,7 +31,7 @@ public class MyCosmeticsController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
             @RequestPart(value = "directImages", required = false) List<MultipartFile> directImages, // 직접 업로드 이미지 추가
-            @RequestPart(value = "data") MyCosmeticsRequestDTO.MyCosmeticsListRequestDtoV2 requestDto) { // V2용 DTO 사용
+            @RequestPart(value = "request") @Valid MyCosmeticsRequestDTO.MyCosmeticsListRequestDtoV2 requestDto) { // V2용 DTO 사용
 
         String email = userDetails.getUsername();
         System.out.println("컨트롤러 V2 넘어온 이메일 값: [" + email + "]");
