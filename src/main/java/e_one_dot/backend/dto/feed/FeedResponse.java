@@ -35,4 +35,27 @@ public class FeedResponse {
         private boolean isFavorite;  //즐겨찾기 여부
         private List<String> emoticonTypeList;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class FavoriteListDto {
+        private List<FavoriteDto> favoriteDtoList;
+        Long lastId;
+        boolean hasNext;
+    }
+
+    @Getter
+    @Setter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class FavoriteDto {
+        private Long pouchId;
+        private String userName;
+        private String pouchName;
+        private String pouchImageUrl;
+        private List<String> emoticonTypeList;
+    }
 }

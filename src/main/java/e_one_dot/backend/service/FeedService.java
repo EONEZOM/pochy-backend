@@ -1,11 +1,14 @@
 package e_one_dot.backend.service;
 
 import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.dto.feed.EmoticonTypeProjection;
 import e_one_dot.backend.dto.feed.FeedResponse;
 import e_one_dot.backend.dto.feed.FeedSort;
+import e_one_dot.backend.dto.feed.FindFavoriteDto;
 import e_one_dot.backend.repository.EmoticonPouchRepository;
 import e_one_dot.backend.repository.PouchRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +22,8 @@ import java.util.Map;
 public class FeedService {
     private final PouchRepository pouchRepository;
     private final EmoticonPouchRepository emoticonRepository;
+
+    private static final int DEFAULT_SIZE = 10;
 
     /**
      * 피드 목록 조회
@@ -37,52 +42,78 @@ public class FeedService {
                     .map(FeedResponse.FeedDto::getPouchId)
                     .toList();
 
-            List<Object[]> result = emoticonRepository.findDistinctTypesByPouchIds(pouchIds);
-            Map<Long, List<String>> emoticonMap = new HashMap<>();
-
-            for (Object[] row : result) {
-                Long pouchId = (Long) row[0];
-                String type = (String) row[1];
-
-                emoticonMap
-                        .computeIfAbsent(pouchId, k -> new ArrayList<>())
-                        .add(type);
-            }
-
+            Map<Long, List<String>> emoticonMap = getEmoticonList(pouchIds);
             //조회한 이모티콘 리스트 dto에 담기
             for (FeedResponse.FeedDto dto : pouchList) {
                 List<String> types = emoticonMap.getOrDefault(dto.getPouchId(), List.of());
                 dto.setEmoticonTypeList(types);
             }
         }
+        Long nextLastId = slice.hasNext() ? pouchList.get(pouchList.size() - 1).getPouchId() : null;
 
         return FeedResponse.FeedListDto.builder()
                 .feedDtoList(pouchList)
                 .hasNext(slice.hasNext())
-                .lastId(last == null? 0 : last.getPouchId())
+                .lastId(nextLastId)
                 .lastScore(last == null? 0 : last.getPouchScore())
                 .build();
+    }
 
-        /*return FeedResponse.FeedListDto.builder()
-                .feedDtoList(slice.map(combination -> {
-                    Member member = combination.getMember();
+    /**
+     * 피드 즐겨찾기 목록 조회
+     */
+    public FeedResponse.FavoriteListDto getFavoriteList(Member member, Long lastId, Integer size) {
+        //즐겨찾기한 파우치 조회
+        List<FindFavoriteDto> findFavoriteDtoList = pouchRepository.findFavoritePouch(member, lastId, PageRequest.ofSize(size + 1));
 
-                    return FeedResponse.FeedDto.builder()
-                            .pouchId(combination.getId())
-                            .userName(member.getNickname())  //N+1문제
-                            .profileImageUrl(member.getProfileImgUrl())   //N+1문제
-                            .pouchName(combination.getName())
-                            .createdAt(combination.getCreatedDate())
-                            .time(LocalDateTime.now())
-                            .emoticonList(List.of(FeedResponse.EmoticonDto.builder()
-                                            .type("웃음")
-                                            .build(),
-                                    FeedResponse.EmoticonDto.builder()
-                                            .type("따봉")
-                                            .build())
-                            )
-                            .build();
-                }))
-                .build();*/
+        //다음에 조회할 요소가 존재하는지
+        boolean hasNext = findFavoriteDtoList.size() >= size + 1;
+        int actualSize = hasNext ? findFavoriteDtoList.size() - 1 : findFavoriteDtoList.size();  //응답할 땐 맨 마지막 요소 없애야함
+        List<FeedResponse.FavoriteDto> favoriteDtoList = findFavoriteDtoList.stream()
+                .limit(actualSize)
+                .map(find ->
+                        FeedResponse.FavoriteDto.builder()
+                                .pouchId(find.getPouchId())
+                                .userName(find.getUserName())
+                                .pouchName(find.getPouchName())
+                                .pouchImageUrl(find.getPouchImageUrl())
+                                .build())
+                .toList();
+
+        //각 파우치의 이모티콘 조회
+        if (!favoriteDtoList.isEmpty()) {
+            //파우치 id 리스트 추출
+            List<Long> pouchIds = favoriteDtoList.stream()
+                    .map(FeedResponse.FavoriteDto::getPouchId)
+                    .toList();
+
+            Map<Long, List<String>> emoticonMap = getEmoticonList(pouchIds);
+            //조회한 이모티콘들 dto에 담기
+            for (FeedResponse.FavoriteDto dto : favoriteDtoList) {
+                List<String> types = emoticonMap.getOrDefault(dto.getPouchId(), List.of());
+                dto.setEmoticonTypeList(types);
+            }
+        }
+
+        //조회한 파우치의 마지막 id = 다음 요청에 쓰일 lastId
+        Long nextLastId = hasNext ? favoriteDtoList.get(favoriteDtoList.size() - 1).getPouchId() : null;
+
+        return FeedResponse.FavoriteListDto.builder()
+                .favoriteDtoList(favoriteDtoList)
+                .lastId(nextLastId)
+                .hasNext(hasNext)
+                .build();
+    }
+
+    //이모티콘 조회해서 map에 저장
+    private Map<Long, List<String>> getEmoticonList(List<Long> pouchIds) {
+        List<EmoticonTypeProjection> result = emoticonRepository.findDistinctTypesByPouchIds(pouchIds);
+        Map<Long, List<String>> emoticonMap = new HashMap<>();
+
+        for (EmoticonTypeProjection row : result) {
+            emoticonMap.computeIfAbsent(row.getPouchId(), k -> new ArrayList<>())
+                    .add(row.getType());
+        }
+        return emoticonMap;
     }
 }

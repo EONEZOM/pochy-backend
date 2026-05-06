@@ -33,4 +33,14 @@ public class FeedController {
         return ApiResponseDTO.onSuccess(feedService.getFeedList(member, keyword, lastId, lastScore, sort, size));
     }
 
+    /**
+     * 피드 즐겨찾기 목록 조회
+     */
+    @GetMapping("/favorites")
+    public ApiResponseDTO<FeedResponse.FavoriteListDto> getFavoriteList(
+            @AuthUser Member member,
+            @RequestParam(required = false) Long lastId,
+            @RequestParam(required = false, defaultValue = "10") Integer size) {
+        return ApiResponseDTO.onSuccess(feedService.getFavoriteList(member, lastId, size));
+    }
 }
