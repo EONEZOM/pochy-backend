@@ -25,7 +25,7 @@ public class MyCosmeticsController {
     /**
      * [V2] 내 화장품 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
      */
-    @PostMapping(value = "/v2", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(/*value = "/v2", */consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
