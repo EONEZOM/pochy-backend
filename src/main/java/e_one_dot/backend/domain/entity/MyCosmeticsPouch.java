@@ -20,6 +20,12 @@ public class MyCosmeticsPouch extends BaseEntity {
 
     private String content;
 
+    private Double xPoint;
+
+    private Double yPoint;
+
+    private Integer zIndex;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pouch_id")
     private Pouch pouch;

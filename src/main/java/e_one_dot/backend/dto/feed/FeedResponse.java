@@ -58,4 +58,29 @@ public class FeedResponse {
         private String pouchImageUrl;
         private List<String> emoticonTypeList;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class FeedDetailDto {
+        private String profileImageUrl;
+        private String userName;
+        private String pouchName;
+        private boolean isFavorite;
+        private List<String> emoticonTypeList;
+        private List<FindMyCosmeticsDto> myCosmeticsList;
+    }
+
+    /*@Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class MyCosmeticsDto {
+        private String productImageUrl;
+        private String content;
+        private Double xPoint;
+        private Double yPoint;
+        private Integer zIndex;
+    }*/
 }

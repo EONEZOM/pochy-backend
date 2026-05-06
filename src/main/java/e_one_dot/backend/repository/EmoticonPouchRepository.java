@@ -2,9 +2,9 @@ package e_one_dot.backend.repository;
 
 import e_one_dot.backend.domain.entity.EmoticonPouch;
 import e_one_dot.backend.dto.feed.EmoticonTypeProjection;
-import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,4 +20,11 @@ public interface EmoticonPouchRepository extends JpaRepository<EmoticonPouch, Lo
     GROUP BY e.pouch.id, e.type
 """)
     List<EmoticonTypeProjection> findDistinctTypesByPouchIds(@Param("pouchIds") List<Long> pouchIds);
+
+    @Query("""
+        select distinct e.type
+        from EmoticonPouch e
+        where e.pouch.id = :pouchId
+""")
+    List<String> findEmotionTypesByPouchId(@Param("pouchId") Long pouchId);
 }

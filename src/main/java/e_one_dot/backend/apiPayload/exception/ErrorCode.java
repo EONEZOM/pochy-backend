@@ -52,7 +52,9 @@ public enum ErrorCode {
     OAUTH_NAVER_API_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "OAUTH5001", "네이버 로그인 서버 에러"),
     FEIGN_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "FEIGN500", "외부 API 서버 에러"),
 
-
+    //Pouch
+    POUCH_NOT_FOUND(HttpStatus.NOT_FOUND, "POUCH4041", "파우치가 존재하지 않습니다."),
+    POUCH_IS_PRIVATE(HttpStatus.BAD_REQUEST, "POUCH4001", "비공개 파우치입니다."),
 
 
     ;

@@ -2,15 +2,17 @@ package e_one_dot.backend.repository;
 
 import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.dto.feed.FindPouchDto;
 import e_one_dot.backend.repository.querydsl.PouchCustomRepository;
-import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import e_one_dot.backend.dto.feed.FindFavoriteDto;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PouchRepository extends JpaRepository<Pouch, Long>, PouchCustomRepository {
@@ -28,4 +30,12 @@ public interface PouchRepository extends JpaRepository<Pouch, Long>, PouchCustom
                     "order by p.id desc "
     )
     List<FindFavoriteDto> findFavoritePouch(@Param("member") Member member, @Param("lastId") Long lastId, Pageable pageable);
+
+    @Query("""
+        select new e_one_dot.backend.dto.feed.FindPouchDto(p.imageUrl, m.nickname, p.name, p.visibility)
+        from Pouch p
+        join p.member m
+        where p.id = :pouchId
+""")
+    Optional<FindPouchDto> findPouchDetail(@Param("pouchId") Long pouchId);
 }

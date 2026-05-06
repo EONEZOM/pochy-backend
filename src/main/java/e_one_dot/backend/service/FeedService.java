@@ -1,11 +1,12 @@
 package e_one_dot.backend.service;
 
+import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
+import e_one_dot.backend.apiPayload.exception.ErrorCode;
 import e_one_dot.backend.domain.entity.Member;
-import e_one_dot.backend.dto.feed.EmoticonTypeProjection;
-import e_one_dot.backend.dto.feed.FeedResponse;
-import e_one_dot.backend.dto.feed.FeedSort;
-import e_one_dot.backend.dto.feed.FindFavoriteDto;
+import e_one_dot.backend.dto.feed.*;
 import e_one_dot.backend.repository.EmoticonPouchRepository;
+import e_one_dot.backend.repository.FavoritePouchRepository;
+import e_one_dot.backend.repository.MyCosmeticsPouchRepository;
 import e_one_dot.backend.repository.PouchRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +23,8 @@ import java.util.Map;
 public class FeedService {
     private final PouchRepository pouchRepository;
     private final EmoticonPouchRepository emoticonRepository;
+    private final FavoritePouchRepository favoriteRepository;
+    private final MyCosmeticsPouchRepository myCosmeticsPouchRepository;
 
     private static final int DEFAULT_SIZE = 10;
 
@@ -104,6 +107,37 @@ public class FeedService {
                 .hasNext(hasNext)
                 .build();
     }
+
+    /**
+     * 피드 상세 조회
+     */
+    public FeedResponse.FeedDetailDto getFeedDetail(Member member, Long pouchId) {
+        //파우치 조회
+        FindPouchDto findPouch = pouchRepository.findPouchDetail(pouchId).orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
+        //파우치 공개여부 검사
+        if (!findPouch.isVisibility()) {
+            throw new BusinessBaseException(ErrorCode.POUCH_IS_PRIVATE);
+        }
+
+        //즐겨찾기 조회
+        boolean isFavorite = favoriteRepository.existsByMemberAndPouchId(member, pouchId);
+
+        //이모티콘 조회
+        List<String> emoticonTypeList = emoticonRepository.findEmotionTypesByPouchId(pouchId);
+
+        //내 화장품 조회
+        List<FindMyCosmeticsDto> myCosmeticsList = myCosmeticsPouchRepository.findByPouchId(pouchId);
+
+        return FeedResponse.FeedDetailDto.builder()
+                .profileImageUrl(findPouch.getProfileImageUrl())
+                .userName(findPouch.getUserName())
+                .pouchName(findPouch.getPouchName())
+                .isFavorite(isFavorite)
+                .emoticonTypeList(emoticonTypeList)
+                .myCosmeticsList(myCosmeticsList)
+                .build();
+    }
+
 
     //이모티콘 조회해서 map에 저장
     private Map<Long, List<String>> getEmoticonList(List<Long> pouchIds) {
