@@ -26,7 +26,7 @@ public class MyCosmeticsController {
      * [V2] 내 화장품 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
      */
     @PostMapping(value = "/v2", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponseDTO<List<Long>> registerV2(
+    public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
             @RequestPart(value = "directImages", required = false) List<MultipartFile> directImages, // 직접 업로드 이미지 추가
@@ -52,22 +52,22 @@ public class MyCosmeticsController {
     /**
     * 내 화장품 일괄 등록
     * */
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    /*@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
             @RequestPart(value = "data") MyCosmeticsRequestDTO.MyCosmeticsListRequestDTO requestDto) {
-           /* @RequestPart(value = "data")
+           *//* @RequestPart(value = "data")
             @io.swagger.v3.oas.annotations.Parameter(
                     content = @io.swagger.v3.oas.annotations.media.Content(
                             mediaType = MediaType.APPLICATION_JSON_VALUE
                     )
-            ) List<MyCosmeticsRequestDTO> dtos) {*/
+            ) List<MyCosmeticsRequestDTO> dtos) {*//*
 
         String email = userDetails.getUsername();
 
         // 로그를 찍어서 principal에 실제 어떤 값이 들어오는지 확인합니다.
-        /*System.out.println("현재 로그인된 Principal: " + principal);*/
+        *//*System.out.println("현재 로그인된 Principal: " + principal);*//*
         System.out.println("컨트롤러로 넘어온 이메일 값: [" + email + "]");
 
         // 토큰에서 추출한 이메일로 실제 DB의 Member 엔티티 조회
@@ -77,7 +77,7 @@ public class MyCosmeticsController {
         List<Long> savedIds = myCosmeticsService.registerList(member, captureImages, requestDto.cosmetics());
 
         return ApiResponseDTO.onSuccess(savedIds);
-    }
+    }*/
 
     /**
      * 내 화장품 목록 조회(검색/필터)
