@@ -8,6 +8,8 @@ import e_one_dot.backend.dto.profile.ProfileRequest;
 import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.NicknameService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.Getter;
@@ -29,6 +31,9 @@ public class MemberController {
     /**
      * 닉네임 수정
      */
+    @Operation(
+            summary = "닉네임 수정",
+            description = "닉네임을 수정합니다.")
     @PatchMapping("/nickname")
     public ApiResponseDTO<String> updateNickname(@AuthUser Member member, @Valid @RequestBody MemberDto.NicknameRequest request) {
         memberService.updateNickname(member.getEmail(), request.getNickname());
@@ -38,6 +43,9 @@ public class MemberController {
     /**
      * 닉네임 랜덤 생성
      */
+    @Operation(
+            summary = "닉네임 랜덤 생성",
+            description = "닉네임을 랜덤으로 생성합니다.")
     @GetMapping("/nickname-auto")
     public ApiResponseDTO<String> autoNickname() {
         String nickName = nicknameService.generateRandomNickname();
@@ -47,6 +55,9 @@ public class MemberController {
     /**
      * 마이 프로필 조회
      */
+    @Operation(
+            summary = "마이 프로필 조회",
+            description = "마이 프로필 정보를 조회합니다.")
     @GetMapping
     public ApiResponseDTO<ProfileResponse.ProfileDto> getMyProfile(@AuthUser Member member) {
         return ApiResponseDTO.onSuccess(memberService.getMyProfile(member));
@@ -55,6 +66,9 @@ public class MemberController {
     /**
      * 마이 프로필 수정
      */
+    @Operation(
+            summary = "마이 프로필 수정",
+            description = "마이 프로필에서 프로필 사진, 닉네임, 이메일을 수정할 수 있습니다.")
     @PatchMapping
     public ApiResponseDTO<String> updateMyProfile(@AuthUser Member member,
                                                   @RequestPart(required = false) MultipartFile profileImage,
