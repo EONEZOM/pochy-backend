@@ -9,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name = "nicknamenoun")
+@Table(name = "nickname_noun")
 public class NicknameNoun {
 
     @Id
