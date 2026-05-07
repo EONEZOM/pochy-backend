@@ -11,11 +11,11 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CombiName extends BaseEntity {
+public class PouchName extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "combi_name_id")
+    @Column(name = "pouch_name_id")
     private Long id;
 
     private String name;
