@@ -43,7 +43,9 @@ public enum ErrorCode {
     FILE_EXTENSION_NULL(HttpStatus.BAD_REQUEST, "FILE4004", "파일 확장자가 없습니다."),
 
     //WishCosmetics
-    WISH_COSMETICS_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH404", "위시 화장품이 존재하지 않습니다."),
+    WISH_NOT_FOUND(HttpStatus.NOT_FOUND, "WISH404", "위시 화장품이 존재하지 않습니다."),
+    WISH_DIRECT_IMAGE_INVALID(HttpStatus.BAD_REQUEST, "WISH400-1", "directImages가 존재하지 않거나 Index 범위가 올바르지 않습니다."),
+    WISH_CAPTURE_IMAGE_INVALID(HttpStatus.BAD_REQUEST, "WISH400-2", "Capture Image Index 범위가 올바르지 않습니다."),
 
     //oauth 소셜 로그인 관련
     OAUTH_INVALID_STATE_CODE(HttpStatus.BAD_REQUEST, "OAUTH4001", "state 코드가 유효하지 않습니다."),

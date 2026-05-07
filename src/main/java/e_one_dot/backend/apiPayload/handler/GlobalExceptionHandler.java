@@ -11,6 +11,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -50,6 +51,40 @@ public class GlobalExceptionHandler {
                         fieldError.getDefaultMessage()
                 ))
                 .toList();
+
+        ErrorResponseDTO response = ErrorResponseDTO.of(
+                ErrorCode.BAD_REQUEST.getCode(),
+                ErrorCode.BAD_REQUEST.getMessage(),
+                LocalDateTime.now().toString(),
+                request.getRequestURI(),
+                errors
+        );
+
+        return new ResponseEntity<>(response, ErrorCode.BAD_REQUEST.getHttpStatus());
+    }
+
+    //유효성 검증 예외 처리
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    protected ResponseEntity<ErrorResponseDTO> handle(HandlerMethodValidationException e, HttpServletRequest request) {
+        log.error("HandlerMethodValidationException - {}", e.getMessage(), e);
+
+        List<ValidationErrorDetailDTO> errors = e.getParameterValidationResults().stream()
+                .flatMap(paramResult -> paramResult.getResolvableErrors().stream()
+                        .map(error -> {
+                            String field = paramResult.getMethodParameter().getParameterName();
+
+                            if (error instanceof org.springframework.validation.FieldError fe) {
+                                field += "." + fe.getField();
+                            }
+
+                            return new ValidationErrorDetailDTO(
+                                    field,
+                                    error.getDefaultMessage()
+                            );
+                        })
+                )
+                .toList();
+
 
         ErrorResponseDTO response = ErrorResponseDTO.of(
                 ErrorCode.BAD_REQUEST.getCode(),

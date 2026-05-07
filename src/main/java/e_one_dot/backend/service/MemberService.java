@@ -99,29 +99,46 @@ public class MemberService {
     // 카카오 로그인
     @Transactional
     public MemberAuthResponse loginOrSignupWithKakao(KakaoUserInfoResponseDto userInfo) {
-        // 카카오 고유 ID(socialId)를 통해 기존 가입 여부 확인
+        // 새 회원인지 체크용
         boolean[] isNew = {false};
 
-        // DB에서 조회
+        // userInfo에서 이메일을 가져와
+        String kakaoEmail = userInfo.getKakao_account().getEmail();
+        if (kakaoEmail == null) {
+            kakaoEmail = "KAKAO_" + userInfo.getId() + "@temp.com"; // 임시 이메일 생성
+        }
+        // 람다식에서 쓰기 위해 상수화 시켜
+        final String email = kakaoEmail;
+
+        // DB에서 조회해서 계정을 가져와. 근데 없으면 가입시켜
+        // 이메일 가입자와 동일하다면 다 스킵해
         Member member = memberRepository.findBySocialIdAndJoinType(userInfo.getId(), JoinType.KAKAO)
                 .orElseGet(() -> {
-                    isNew[0] = true;
-                    String email = userInfo.getKakao_account().getEmail();
-                    if (email == null) {
-                        email = "KAKAO_" + userInfo.getId() + "@temp.com"; // 임시 이메일 생성 예시
-                    }
 
-                    String nickname = nicknameService.generateRandomNickname();
-
-                    return memberRepository.save(Member.builder()
-                            .socialId(userInfo.getId())
-                            .email(email)
-                            .nickname(nickname)
-                            .profileImgUrl(userInfo.getKakao_account().getProfile().getProfile_image_url())
-                            .role(Role.GUEST) // 처음엔 GUEST로 시작해서 닉네임 설정 유도
-                            .joinType(JoinType.KAKAO)
-                            .pushNotice(true)
-                            .build());
+                    // 이메일로 기존 일반 회원인지 확인
+                    return memberRepository.findByEmail(email)
+                            .map(existingMember -> {
+                                if (existingMember.getSocialId() == null) {
+                                    existingMember.setSocialId(userInfo.getId());
+                                    existingMember.setJoinType(JoinType.KAKAO);
+                                }
+                                return existingMember;
+                            })
+                            .orElseGet(() -> {
+                                isNew[0] = true;
+                                // 랜덤 닉네임 가져와
+                                String nickname = nicknameService.generateRandomNickname();
+                                // 멤버로 저장해
+                                return memberRepository.save(Member.builder()
+                                        .socialId(userInfo.getId())
+                                        .email(email)
+                                        .nickname(nickname)
+                                        .profileImgUrl(userInfo.getKakao_account().getProfile().getProfile_image_url())
+                                        .role(Role.GUEST) // 처음엔 GUEST로 시작해서 닉네임 설정 유도
+                                        .joinType(JoinType.KAKAO)
+                                        .pushNotice(true)
+                                        .build());
+                            });
                 });
 
         // 서비스용 토큰 생성 및 로그인 처리
