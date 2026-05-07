@@ -4,6 +4,7 @@ import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.common.auth.AuthUser;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.MemberDto;
+import e_one_dot.backend.dto.profile.ProfileRequest;
 import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.NicknameService;
@@ -15,6 +16,7 @@ import lombok.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/member")
@@ -48,5 +50,16 @@ public class MemberController {
     @GetMapping
     public ApiResponseDTO<ProfileResponse.ProfileDto> getMyProfile(@AuthUser Member member) {
         return ApiResponseDTO.onSuccess(memberService.getMyProfile(member));
+    }
+
+    /**
+     * 마이 프로필 수정
+     */
+    @PatchMapping
+    public ApiResponseDTO<String> updateMyProfile(@AuthUser Member member,
+                                                  @RequestPart(required = false) MultipartFile profileImage,
+                                                  @RequestPart @Valid ProfileRequest.UpdateProfileDto request) {
+        memberService.updateMyProfile(member, profileImage, request);
+        return ApiResponseDTO.onSuccess("프로필 수정 성공");
     }
 }
