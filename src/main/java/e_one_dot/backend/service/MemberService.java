@@ -8,6 +8,7 @@ import e_one_dot.backend.domain.enums.JoinType;
 import e_one_dot.backend.domain.enums.Role;
 import e_one_dot.backend.dto.MemberAuthResponse;
 import e_one_dot.backend.dto.oauth.KakaoUserInfoResponseDto;
+import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -154,6 +155,20 @@ public class MemberService {
                 .isNewMember(isNew[0])
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
+                .build();
+    }
+
+    /**
+     * 마이 프로필 조회
+     */
+    public ProfileResponse.ProfileDto getMyProfile(Member member) {
+        Member findMember = memberRepository.findById(member.getMember_id())
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+
+        return ProfileResponse.ProfileDto.builder()
+                .profileImageUrl(findMember.getProfileImgUrl())
+                .nickname(findMember.getNickname())
+                .email(findMember.getEmail())
                 .build();
     }
 }

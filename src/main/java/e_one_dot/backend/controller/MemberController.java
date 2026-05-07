@@ -4,6 +4,7 @@ import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.common.auth.AuthUser;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.MemberDto;
+import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.NicknameService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,15 +24,29 @@ public class MemberController {
     private final NicknameService nicknameService;
     private final MemberService memberService;
 
+    /**
+     * 닉네임 수정
+     */
     @PatchMapping("/nickname")
     public ApiResponseDTO<String> updateNickname(@AuthUser Member member, @Valid @RequestBody MemberDto.NicknameRequest request) {
         memberService.updateNickname(member.getEmail(), request.getNickname());
         return ApiResponseDTO.onSuccess("닉네임이 성공적으로 변경되었습니다.");
     }
 
+    /**
+     * 닉네임 랜덤 생성
+     */
     @GetMapping("/nickname-auto")
     public ApiResponseDTO<String> autoNickname() {
         String nickName = nicknameService.generateRandomNickname();
         return ApiResponseDTO.onSuccess(nickName);
+    }
+
+    /**
+     * 마이 프로필 조회
+     */
+    @GetMapping
+    public ApiResponseDTO<ProfileResponse.ProfileDto> getMyProfile(@AuthUser Member member) {
+        return ApiResponseDTO.onSuccess(memberService.getMyProfile(member));
     }
 }
