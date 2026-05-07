@@ -11,20 +11,28 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EmoticonCombination extends BaseEntity {
+public class Pouch extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "emoticon_combination_id")
+    @Column(name = "pouch_id")
     private Long id;
 
-    private String type;
+    private String name;
+
+    @Column(columnDefinition = "TEXT")
+    private String content;
+
+    private boolean visibility;
+
+    @Column(columnDefinition = "TEXT")
+    private String imageUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "combination_id")
-    private Combination combination;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "feed_pouch_id")
+    private FeedPouch feedPouch;
 }
