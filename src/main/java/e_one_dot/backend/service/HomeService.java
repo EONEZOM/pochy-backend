@@ -15,7 +15,7 @@ import java.util.List;
 public class HomeService {
     private final WishCosmeticsRepository wishCosmeticsRepository;
     private final MyCosmeticsRepository myCosmeticsRepository;
-    private final PouchRepository combinationRepository;
+    private final PouchRepository pouchRepository;
 
     /**
      * 홈 화면 데이터 조회
@@ -36,7 +36,7 @@ public class HomeService {
 
     //피드 조회
     private List<HomeResponseDto.Detail> getFeedList(Member member) {
-        return combinationRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
+        return pouchRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(feed -> HomeResponseDto.Detail.builder()
                         .id(feed.getId())
                         .imageUrl(feed.getImageUrl())
