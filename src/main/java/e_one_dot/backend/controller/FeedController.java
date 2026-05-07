@@ -7,6 +7,7 @@ import e_one_dot.backend.dto.feed.FeedRequest;
 import e_one_dot.backend.dto.feed.FeedResponse;
 import e_one_dot.backend.dto.feed.FeedSort;
 import e_one_dot.backend.service.FeedService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +20,10 @@ public class FeedController {
     /**
      * 피드 목록 조회(추천순, 최신순 정렬, 검색)
      */
+    @Operation(
+            summary = "피드 목록 조회(추천순, 최신순 정렬, 검색)",
+            description = "첫 요청에서는 lastId, lastScore가 null이고, 다음 요청에서는 첫 요청의 응답으로 받은 lastId, lastScore를 입력\n" +
+                    "sort는 enum값으로 RECOMMEND(추천순)와 LATEST(최신순) 중 입력")
     @GetMapping
     public ApiResponseDTO<FeedResponse.FeedListDto> getFeedList(
             @AuthUser Member member,
@@ -33,6 +38,9 @@ public class FeedController {
     /**
      * 피드 즐겨찾기 목록 조회
      */
+    @Operation(
+            summary = "피드 즐겨찾기 목록 조회",
+            description = "첫 요청에서는 lastId가 null이고, 다음 요청에서는 첫 요청의 응답으로 받은 lastId를 입력. size는 지정하지 않을 경우 10개씩 조회됨")
     @GetMapping("/favorites")
     public ApiResponseDTO<FeedResponse.FavoriteListDto> getFavoriteList(
             @AuthUser Member member,
@@ -44,6 +52,9 @@ public class FeedController {
     /**
      * 피드 상세 조회
      */
+    @Operation(
+            summary = "피드 상세 조회",
+            description = "피드의 상세 데이터를 조회합니다.")
     @GetMapping("/{pouchId}")
     public ApiResponseDTO<FeedResponse.FeedDetailDto> getFeedDetail(@AuthUser Member member, @PathVariable Long pouchId) {
         return ApiResponseDTO.onSuccess(feedService.getFeedDetail(member, pouchId));
