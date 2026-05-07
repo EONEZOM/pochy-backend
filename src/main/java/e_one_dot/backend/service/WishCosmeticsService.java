@@ -28,8 +28,8 @@ import java.util.stream.IntStream;
 //@Transactional(readOnly = true)
 public class WishCosmeticsService {
     //s3 버킷 폴더
-    private static final String CAPTURE_DIRECTORY = "capture_img";
-    private static final String PRODUCT_DIRECTORY = "product_img";
+    private static final String CAPTURE_DIRECTORY = "wish_capture_img";
+    private static final String PRODUCT_DIRECTORY = "wish_product_img";
 
     private final S3UtilService s3UtilService;
     private final WishCosmeticsTxService wishCosmeticsTxService;
