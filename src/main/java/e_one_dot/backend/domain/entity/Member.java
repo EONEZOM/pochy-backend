@@ -42,4 +42,6 @@ public class Member extends BaseEntity{
 
     @Enumerated(EnumType.STRING)
     private JoinType joinType;
+
+    private boolean isActive;
 }
