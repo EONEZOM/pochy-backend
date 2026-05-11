@@ -61,6 +61,8 @@ public enum ErrorCode {
 
     //FavoritePouch
     FAVORITE_ALREADY_EXIST(HttpStatus.BAD_REQUEST, "FAVORITE400-1", "이미 즐겨찾기를 눌렀습니다."),
+    FAVORITE_ALREADY_REMOVED(HttpStatus.BAD_REQUEST, "FAVORITE400-2", "이미 즐겨찾기를 해제했습니다."),
+
 
     ;
 

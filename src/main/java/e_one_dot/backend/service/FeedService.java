@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +23,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class FeedService {
     private final PouchRepository pouchRepository;
     private final EmoticonPouchRepository emoticonRepository;
@@ -143,6 +145,7 @@ public class FeedService {
     /**
      * 피드 파우치 즐겨찾기
      */
+    @Transactional
     public void addFavorite(Member member, Long pouchId) {
         Pouch pouch = pouchRepository.findById(pouchId).orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
 
@@ -154,6 +157,18 @@ public class FeedService {
                 .member(member)
                 .pouch(pouch)
                 .build());
+    }
+
+    /**
+     * 피드 파우치 즐겨찾기 해제
+     */
+    @Transactional
+    public void removeFavorite(Member member, Long pouchId) {
+        //이미 해제된 상태
+        if (!favoriteRepository.existsByMemberAndPouchId(member, pouchId)) {
+            throw new BusinessBaseException(ErrorCode.FAVORITE_ALREADY_REMOVED);
+        }
+        favoriteRepository.deleteByMemberAndPouchId(member, pouchId);
     }
 
 

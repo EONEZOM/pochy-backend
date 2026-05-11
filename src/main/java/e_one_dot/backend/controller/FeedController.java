@@ -79,4 +79,16 @@ public class FeedController {
         feedService.addFavorite(member, pouchId);
         return ApiResponseDTO.onSuccess("즐겨찾기 성공");
     }
+
+    /**
+     * 피드 즐겨찾기 해제
+     */
+    @Operation(
+            summary = "피드 즐겨찾기 해제",
+            description = "피드의 파우치에 즐겨찾기를 해제합니다.")
+    @DeleteMapping("/favorites/{pouchId}")
+    public ApiResponseDTO<String> removeFavorite(@AuthUser Member member, @PathVariable @Positive Long pouchId) {
+        feedService.removeFavorite(member, pouchId);
+        return ApiResponseDTO.onSuccess("즐겨찾기 해제 성공");
+    }
 }
