@@ -8,9 +8,12 @@ import e_one_dot.backend.dto.feed.FeedResponse;
 import e_one_dot.backend.dto.feed.FeedSort;
 import e_one_dot.backend.service.FeedService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Feed", description = "피드 API")
 @RestController
 @RequestMapping("/api/feed")
 @RequiredArgsConstructor
@@ -58,5 +61,22 @@ public class FeedController {
     @GetMapping("/{pouchId}")
     public ApiResponseDTO<FeedResponse.FeedDetailDto> getFeedDetail(@AuthUser Member member, @PathVariable Long pouchId) {
         return ApiResponseDTO.onSuccess(feedService.getFeedDetail(member, pouchId));
+    }
+
+    /**
+     * 피드 상세에서 화장품 목록 조회
+     */
+
+
+    /**
+     * 피드 즐겨찾기 추가
+     */
+    @Operation(
+            summary = "피드 즐겨찾기 추가",
+            description = "피드의 파우치에 즐겨찾기를 적용합니다.")
+    @PostMapping("/favorites/{pouchId}")
+    public ApiResponseDTO<String> addFavorite(@AuthUser Member member, @PathVariable @Positive Long pouchId) {
+        feedService.addFavorite(member, pouchId);
+        return ApiResponseDTO.onSuccess("즐겨찾기 성공");
     }
 }

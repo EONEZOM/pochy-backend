@@ -59,6 +59,8 @@ public enum ErrorCode {
     POUCH_NOT_FOUND(HttpStatus.NOT_FOUND, "POUCH4041", "파우치가 존재하지 않습니다."),
     POUCH_IS_PRIVATE(HttpStatus.BAD_REQUEST, "POUCH4001", "비공개 파우치입니다."),
 
+    //FavoritePouch
+    FAVORITE_ALREADY_EXIST(HttpStatus.BAD_REQUEST, "FAVORITE400-1", "이미 즐겨찾기를 눌렀습니다."),
 
     ;
 

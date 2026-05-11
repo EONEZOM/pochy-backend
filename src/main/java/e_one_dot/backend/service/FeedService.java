@@ -2,7 +2,9 @@ package e_one_dot.backend.service;
 
 import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.domain.entity.FavoritePouch;
 import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.feed.*;
 import e_one_dot.backend.repository.EmoticonPouchRepository;
 import e_one_dot.backend.repository.FavoritePouchRepository;
@@ -137,6 +139,23 @@ public class FeedService {
                 .myCosmeticsList(myCosmeticsList)
                 .build();
     }
+
+    /**
+     * 피드 파우치 즐겨찾기
+     */
+    public void addFavorite(Member member, Long pouchId) {
+        Pouch pouch = pouchRepository.findById(pouchId).orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
+
+        //중복 검사
+        if (favoriteRepository.existsByMemberAndPouchId(member, pouchId)) {
+            throw new BusinessBaseException(ErrorCode.FAVORITE_ALREADY_EXIST);
+        }
+        favoriteRepository.save(FavoritePouch.builder()
+                .member(member)
+                .pouch(pouch)
+                .build());
+    }
+
 
 
     //이모티콘 조회해서 map에 저장
