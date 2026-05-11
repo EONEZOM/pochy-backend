@@ -1,6 +1,8 @@
 package e_one_dot.backend.repository;
 
 import e_one_dot.backend.domain.entity.EmoticonPouch;
+import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.feed.EmoticonTypeProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -27,4 +29,6 @@ public interface EmoticonPouchRepository extends JpaRepository<EmoticonPouch, Lo
         where e.pouch.id = :pouchId
 """)
     List<String> findEmotionTypesByPouchId(@Param("pouchId") Long pouchId);
+
+    boolean existsByMemberAndPouchAndType(Member member, Pouch pouch, String type);
 }

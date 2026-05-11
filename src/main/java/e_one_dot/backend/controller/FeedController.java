@@ -91,4 +91,17 @@ public class FeedController {
         feedService.removeFavorite(member, pouchId);
         return ApiResponseDTO.onSuccess("즐겨찾기 해제 성공");
     }
+
+    /**
+     * 피드 이모티콘 반응 누르기
+     */
+    @Operation(
+            summary = "피드 이모티콘 반응 누르기",
+            description = "피드의 파우치에 이모티콘 반응을 추가합니다.")
+    @PostMapping("/emoticons/{pouchId}")
+    public ApiResponseDTO<String> addEmoticon(@AuthUser Member member, @PathVariable @Positive Long pouchId, @RequestParam String type) {
+        feedService.addEmoticon(member, pouchId, type);
+        return ApiResponseDTO.onSuccess("이모티콘 추가 성공");
+    }
+
 }

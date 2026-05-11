@@ -2,6 +2,7 @@ package e_one_dot.backend.service;
 
 import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.domain.entity.EmoticonPouch;
 import e_one_dot.backend.domain.entity.FavoritePouch;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.Pouch;
@@ -171,6 +172,23 @@ public class FeedService {
         favoriteRepository.deleteByMemberAndPouchId(member, pouchId);
     }
 
+    /**
+     * 피드 파우치에 이모티콘 반응 누르기
+     */
+    @Transactional
+    public void addEmoticon(Member member, Long pouchId, String type) {
+        Pouch pouch = pouchRepository.findById(pouchId).orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
+
+        //중복 검사 - 이미 같은 사용자가 같은 파우치에 같은 타입의 이모티콘을 눌렀으면 에러
+        if (emoticonRepository.existsByMemberAndPouchAndType(member, pouch, type)) {
+            throw new BusinessBaseException(ErrorCode.EMOTICON_ALREADY_EXIST);
+        }
+        emoticonRepository.save(EmoticonPouch.builder()
+                        .type(type)
+                        .member(member)
+                        .pouch(pouch)
+                        .build());
+    }
 
 
     //이모티콘 조회해서 map에 저장
