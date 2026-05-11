@@ -52,8 +52,8 @@ public class Member extends BaseEntity{
         this.isActive = false;
     }
 
-    public void withDrawRename() {
-        this.nickname = "탈퇴한 회원";
+    public void withDrawRename(long withDrawDate) {
+        this.nickname = "탈퇴한 회원-"+withDrawDate;
     }
 
     public void withDrawRemail(long withDrawDate) {
