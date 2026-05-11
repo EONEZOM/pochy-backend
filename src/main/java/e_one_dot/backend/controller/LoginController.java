@@ -4,6 +4,7 @@ import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
 import e_one_dot.backend.common.auth.JwtTokenProvider;
+import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.MemberAuthResponse;
 import e_one_dot.backend.dto.TokenDto;
 import e_one_dot.backend.service.MagicLinkService;
@@ -29,11 +30,18 @@ public class LoginController {
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenService refreshTokenService;
 
-    // ResponseEntity는 HTTP 응답(Response)의 세 가지 핵심 요소를 개발자가 직접 설정할 수 있게 해주는 클래스
+    // 매직 링크 로그인
     @PostMapping("/magic-link")
-    public ApiResponseDTO requestMagicLink(@RequestParam("email") String email){
+    public ApiResponseDTO requestMagicLink(@RequestParam("email") String email, Member member) {
+
+        // 탈퇴 여부 확인
+        if (memberService.isWithdrawn(email)) {
+            return ApiResponseDTO.onFailure("탈퇴한 회원의 이메일입니다. 다른 이메일을 사용해주세요.");
+        }
+
+        // 메일 발송 및 성공 응답
         magicLinkService.sendMagicLink(email);
-        return ApiResponseDTO.onSuccess("매직 링크가 발송되었습니다."); //ok() : 200으로 처리 후 파라미터로 body 메시지 전달
+        return ApiResponseDTO.onSuccess("매직 링크가 발송되었습니다.");
     }
 
     // 쿠키에 로그인 토큰 저장
@@ -42,15 +50,6 @@ public class LoginController {
 
         // MemberService를 통해 인증 및 가입 처리
         MemberAuthResponse authResponse = memberService.verifyAndRegister(token);
-
-        // 쿠키에 서비스용 토큰 저장
-        /*Cookie accessCookie = new Cookie("ACCESS_TOKEN", authResponse.getAccessToken());
-        accessCookie.setHttpOnly(true); // JS에서 접근 불가
-        accessCookie.setSecure(true); // HTTPS에서만 전송
-        accessCookie.setPath("/"); // 모든 경로에서 쿠키 사용
-        accessCookie.setMaxAge(60 * 60 * 1); // 쿠키 유효시간은 1시간
-        // 응답에 쿠키 추가
-        response.addCookie(accessCookie);*/
 
         Cookie refreshCookie = new Cookie("REFRESH_TOKEN", authResponse.getRefreshToken());
         refreshCookie.setHttpOnly(true);
@@ -103,13 +102,6 @@ public class LoginController {
 
         // 새로운 Access Token 생성
         String newAccessToken = jwtTokenProvider.createToken(email);
-
-        /*// 새로운 Access Token을 쿠키에 갱신
-        Cookie accessCookie = new Cookie("ACCESS_TOKEN", newAccessToken);
-        accessCookie.setHttpOnly(true);
-        accessCookie.setPath("/");
-        accessCookie.setMaxAge(60 * 60);
-        response.addCookie(accessCookie);*/
 
         return ApiResponseDTO.onSuccess(TokenDto.builder().accessToken(newAccessToken).build());
     }

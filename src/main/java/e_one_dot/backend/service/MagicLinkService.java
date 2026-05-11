@@ -9,6 +9,7 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor // final 필드의 생성자 자동 생성기
 public class MagicLinkService {
@@ -98,14 +100,9 @@ public class MagicLinkService {
 
             mailSender.send(message);
         } catch (MessagingException e) {
-            throw new BusinessBaseException(ErrorCode.BAD_REQUEST);
+            log.error("메일 발송 중 오류 발생: {}", e.getMessage());
+            throw new BusinessBaseException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
-        /*SimpleMailMessage message = new SimpleMailMessage(); // Plain Text 메일 봉투 준비
-        message.setTo(email); // 수신자 설정
-        message.setSubject("[포치] 로그인 링크가 도착했어요!"); // 메일 제목
-        message.setText("안녕하세요, 포치(Pochi)입니다! 버튼은 5분간 유효합니다.\n" + link); // 메일 내용
-
-        mailSender.send(message); // 발송*/
     }
 
     //

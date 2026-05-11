@@ -76,4 +76,17 @@ public class MemberController {
         memberService.updateMyProfile(member, profileImage, request);
         return ApiResponseDTO.onSuccess("프로필 수정 성공");
     }
+
+    /**
+     * 회원 탈퇴
+     */
+    @Operation(
+            summary = "회원 탈퇴",
+            description = "회원 탈퇴를 진행합니다. isActive를 false로 변경합니다")
+    @PatchMapping("/withdraw")
+    public ApiResponseDTO<String> withdraw(@AuthUser Member member) {
+        memberService.withdraw(member.getMember_id());
+
+        return ApiResponseDTO.onSuccess("회원 탈퇴 성공");
+    }
 }
