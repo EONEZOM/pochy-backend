@@ -21,45 +21,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         // 1. 헤더에서 토큰 꺼내기
-        //request.getHeader("Authorization");
-        // String token = null;
         String token = resolveToken(request);
-        // 토큰이 존재하고 검증에 통과하면 인증 정보 저장
-        if(token != null && jwtTokenProvider.validateToken(token)) {
-            Authentication auth = jwtTokenProvider.getAuthentication(token);
-            SecurityContextHolder.getContext().setAuthentication(auth);
-        }
-
-
-        // 헤더 대신 쿠키에서 ACCESS_TOKEN 찾기
-        /*if (request.getCookies() != null) {
-            for (Cookie cookie : request.getCookies()) {
-
-                System.out.println("찾은 쿠키 이름 : " + cookie.getName());
-
-                if ("ACCESS_TOKEN".equals(cookie.getName())) {
-                    token = cookie.getValue();
-                    break;
-                }
-            }
-        } else {
-            System.out.println("쿠키가 아예 없습니다!!!!!!!!!!!!!!!!!!");
-        }*/
-
-
-
-        // 2. Bearer 로 시작하는지 확인하고 실제 토큰만 추출
-        /*if (token != null && token.startsWith("Bearer ")) {
-            token = token.substring(7);
-
-            // 3. 우리가 만든 Provider로 검증
-            if (jwtTokenProvider.validateToken(token)) {
-                // 4. 검증 통과 시 유저 정보를 시큐리티 컨텍스트에 저장
+        try {
+            // 토큰이 존재하고 검증에 통과하면 인증 정보 저장
+            if(token != null && jwtTokenProvider.validateToken(token)) {
                 Authentication auth = jwtTokenProvider.getAuthentication(token);
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
-        }*/
-
+        } catch (Exception e) {
+            // 여기서 예외를 던지지(throw) 마세요!
+            // 토큰이 잘못되었더라도 그냥 인증되지 않은 상태로 다음 필터로 넘깁니다.
+            // 그러면 permitAll()인 경로는 통과될 것이고, 인증이 필요한 경로는 나중에 거절될 겁니다.
+            SecurityContextHolder.clearContext();
+        }
         // 5. 다음 필터(혹은 컨트롤러)로 진행
         filterChain.doFilter(request, response);
     }

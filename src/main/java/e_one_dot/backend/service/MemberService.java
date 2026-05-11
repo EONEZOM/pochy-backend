@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Date;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -104,6 +106,11 @@ public class MemberService {
         return memberRepository.findByEmail(email).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
     }
 
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return memberRepository.existsByEmail(email);
+    }
+
     // 카카오 로그인
     @Transactional
     public MemberAuthResponse loginOrSignupWithKakao(KakaoUserInfoResponseDto userInfo) {
@@ -163,6 +170,25 @@ public class MemberService {
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .build();
+    }
+
+    // 회원 탈퇴
+    @Transactional
+    public void withdraw(Long memberId) {
+        // 회원 존재 여부 확인
+        Member member = memberRepository.findById(memberId).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+
+        // Redis에서 리프레시 토큰 삭제 (로그아웃 효과)
+        refreshTokenService.deleteRefreshToken(member.getEmail());
+
+        member.withdraw();
+        member.withDrawRename();
+        member.withDrawRemail(new Date().getTime());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isWithdrawn(String email) {
+        return memberRepository.findByEmail(email).map(member -> !member.isActive()).orElse(false);
     }
 
     /**

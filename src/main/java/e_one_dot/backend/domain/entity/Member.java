@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.*;
 
+import java.util.Date;
+
 @Entity
 @Getter
 @Setter
@@ -45,4 +47,16 @@ public class Member extends BaseEntity{
 
     @Builder.Default
     private boolean isActive = true;
+
+    public void withdraw() {
+        this.isActive = false;
+    }
+
+    public void withDrawRename() {
+        this.nickname = "탈퇴한 회원";
+    }
+
+    public void withDrawRemail(long withDrawDate) {
+        this.email += "-"+withDrawDate;
+    }
 }
