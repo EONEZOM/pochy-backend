@@ -6,12 +6,15 @@ import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.feed.FeedRequest;
 import e_one_dot.backend.dto.feed.FeedResponse;
 import e_one_dot.backend.dto.feed.FeedSort;
+import e_one_dot.backend.dto.feed.FindFeedCosmeticsDto;
 import e_one_dot.backend.service.FeedService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Tag(name = "Feed", description = "피드 API")
 @RestController
@@ -58,7 +61,7 @@ public class FeedController {
     @Operation(
             summary = "피드 상세 조회",
             description = "피드의 상세 데이터를 조회합니다.")
-    @GetMapping("/{pouchId}")
+    @GetMapping("/pouches/{pouchId}")
     public ApiResponseDTO<FeedResponse.FeedDetailDto> getFeedDetail(@AuthUser Member member, @PathVariable Long pouchId) {
         return ApiResponseDTO.onSuccess(feedService.getFeedDetail(member, pouchId));
     }
@@ -66,7 +69,13 @@ public class FeedController {
     /**
      * 피드 상세에서 화장품 목록 조회
      */
-
+    @Operation(
+            summary = "피드 상세 - 화장품 목록 조회",
+            description = "피드의 파우치에 포함된 화장품 목록을 조회합니다.")
+    @GetMapping("/pouches/{pouchId}/cosmetics")
+    public ApiResponseDTO<List<FindFeedCosmeticsDto>> getFeedCosmetics(@PathVariable Long pouchId) {
+        return ApiResponseDTO.onSuccess(feedService.getFeedCosmetics(pouchId));
+    }
 
     /**
      * 피드 즐겨찾기 추가
@@ -74,7 +83,7 @@ public class FeedController {
     @Operation(
             summary = "피드 즐겨찾기 추가",
             description = "피드의 파우치에 즐겨찾기를 적용합니다.")
-    @PostMapping("/favorites/{pouchId}")
+    @PostMapping("/favorites/pouches/{pouchId}")
     public ApiResponseDTO<String> addFavorite(@AuthUser Member member, @PathVariable @Positive Long pouchId) {
         feedService.addFavorite(member, pouchId);
         return ApiResponseDTO.onSuccess("즐겨찾기 성공");
@@ -86,7 +95,7 @@ public class FeedController {
     @Operation(
             summary = "피드 즐겨찾기 해제",
             description = "피드의 파우치에 즐겨찾기를 해제합니다.")
-    @DeleteMapping("/favorites/{pouchId}")
+    @DeleteMapping("/favorites/pouches/{pouchId}")
     public ApiResponseDTO<String> removeFavorite(@AuthUser Member member, @PathVariable @Positive Long pouchId) {
         feedService.removeFavorite(member, pouchId);
         return ApiResponseDTO.onSuccess("즐겨찾기 해제 성공");
@@ -98,7 +107,7 @@ public class FeedController {
     @Operation(
             summary = "피드 이모티콘 반응 누르기",
             description = "피드의 파우치에 이모티콘 반응을 추가합니다.")
-    @PostMapping("/emoticons/{pouchId}")
+    @PostMapping("/emoticons/pouches/{pouchId}")
     public ApiResponseDTO<String> addEmoticon(@AuthUser Member member, @PathVariable @Positive Long pouchId, @RequestParam String type) {
         feedService.addEmoticon(member, pouchId, type);
         return ApiResponseDTO.onSuccess("이모티콘 추가 성공");

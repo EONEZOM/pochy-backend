@@ -7,11 +7,9 @@ import e_one_dot.backend.domain.entity.FavoritePouch;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.feed.*;
-import e_one_dot.backend.repository.EmoticonPouchRepository;
-import e_one_dot.backend.repository.FavoritePouchRepository;
-import e_one_dot.backend.repository.MyCosmeticsPouchRepository;
-import e_one_dot.backend.repository.PouchRepository;
+import e_one_dot.backend.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -30,8 +28,12 @@ public class FeedService {
     private final EmoticonPouchRepository emoticonRepository;
     private final FavoritePouchRepository favoriteRepository;
     private final MyCosmeticsPouchRepository myCosmeticsPouchRepository;
+    private final MyCosmeticsRepository myCosmeticsRepository;
 
     private static final int DEFAULT_SIZE = 10;
+
+    @Value("${aws.s3.bucket-name}")
+    private String bucket;
 
     /**
      * 피드 목록 조회
@@ -134,6 +136,7 @@ public class FeedService {
         List<FindMyCosmeticsDto> myCosmeticsList = myCosmeticsPouchRepository.findByPouchId(pouchId);
 
         return FeedResponse.FeedDetailDto.builder()
+                .pouchId(findPouch.getPouchId())
                 .profileImageUrl(findPouch.getProfileImageUrl())
                 .userName(findPouch.getUserName())
                 .pouchName(findPouch.getPouchName())
@@ -141,6 +144,18 @@ public class FeedService {
                 .emoticonTypeList(emoticonTypeList)
                 .myCosmeticsList(myCosmeticsList)
                 .build();
+    }
+
+    /**
+     * 피드 화장품 목록 조회
+     */
+    public List<FindFeedCosmeticsDto> getFeedCosmetics(Long pouchId) {
+        return myCosmeticsRepository.findFeedCosmeticsListV2(pouchId).stream()
+                .peek(dto -> {
+                    //url에 버킷 경로 추가
+                    String url = dto.getProductImageUrl();
+                    dto.setUrl(url.startsWith("my_product_img/")? getPublicUrl(url) : url);
+                }).toList();
     }
 
     /**
@@ -201,5 +216,9 @@ public class FeedService {
                     .add(row.getType());
         }
         return emoticonMap;
+    }
+
+    private String getPublicUrl(String key) {
+        return key == null? null : "https://" + bucket + ".s3.amazonaws.com/" + key;
     }
 }

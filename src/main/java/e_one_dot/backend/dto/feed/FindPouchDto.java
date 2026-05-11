@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FindPouchDto {
+    private Long pouchId;
     private String profileImageUrl;
     private String userName;
     private String pouchName;

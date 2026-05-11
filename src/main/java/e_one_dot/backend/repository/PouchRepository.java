@@ -32,7 +32,7 @@ public interface PouchRepository extends JpaRepository<Pouch, Long>, PouchCustom
     List<FindFavoriteDto> findFavoritePouch(@Param("member") Member member, @Param("lastId") Long lastId, Pageable pageable);
 
     @Query("""
-        select new e_one_dot.backend.dto.feed.FindPouchDto(p.imageUrl, m.nickname, p.name, p.visibility)
+        select new e_one_dot.backend.dto.feed.FindPouchDto(p.id, p.imageUrl, m.nickname, p.name, p.visibility)
         from Pouch p
         join p.member m
         where p.id = :pouchId
