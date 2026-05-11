@@ -175,6 +175,8 @@ public class MemberService {
     // 회원 탈퇴
     @Transactional
     public void withdraw(Long memberId) {
+        long withdrawTime = new Date().getTime();
+
         // 회원 존재 여부 확인
         Member member = memberRepository.findById(memberId).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
 
@@ -182,8 +184,8 @@ public class MemberService {
         refreshTokenService.deleteRefreshToken(member.getEmail());
 
         member.withdraw();
-        member.withDrawRename();
-        member.withDrawRemail(new Date().getTime());
+        member.withDrawRename(withdrawTime);
+        member.withDrawRemail(withdrawTime);
     }
 
     @Transactional(readOnly = true)
