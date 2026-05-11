@@ -31,6 +31,7 @@ public enum ErrorCode {
     MEMBER_JWT_TOKEN_NULL(HttpStatus.UNAUTHORIZED, "MEMBER4013", "토큰이 존재하지 않습니다."),
     MEMBER_REDIS_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "MEMBER4041", "Redis에서 토큰을 찾을 수 없습니다."),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "MEMBER4042", "회원이 존재하지 않습니다."),
+    MEMBER_WITHDRAW(HttpStatus.BAD_REQUEST, "MEMBER400-4", "탈퇴한 회원의 이메일입니다. 다른 이메일을 사용해주세요."),
     MEMBER_NICKNAME_EXISTS(HttpStatus.BAD_REQUEST, "MEMBER400-2", "이미 존재하는 닉네임입니다."),
     MEMBER_EMAIL_EXISTS(HttpStatus.BAD_REQUEST, "MEMBER400-3", "이미 존재하는 이메일입니다."),
 
