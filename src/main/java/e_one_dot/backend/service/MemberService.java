@@ -8,21 +8,28 @@ import e_one_dot.backend.domain.enums.JoinType;
 import e_one_dot.backend.domain.enums.Role;
 import e_one_dot.backend.dto.MemberAuthResponse;
 import e_one_dot.backend.dto.oauth.KakaoUserInfoResponseDto;
+import e_one_dot.backend.dto.profile.ProfileRequest;
+import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.repository.MemberRepository;
+import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@Transactional(readOnly = true)
 public class MemberService {
     private final MemberRepository memberRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final NicknameService nicknameService;
     private final RefreshTokenService refreshTokenService;
+    private final S3UtilService s3UtilService;
+    private final MemberTxService memberTxService;
+
+    private static final String PROFILE_DIRECTORY = "profile_img";
 
     @Transactional
     public MemberAuthResponse verifyAndRegister(String token) {
@@ -92,6 +99,7 @@ public class MemberService {
     }
 
     // 이메일로 회원 엔티티를 찾아주는 메서드
+    @Transactional(readOnly = true)
     public Member findByEmail(String email) {
         return memberRepository.findByEmail(email).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
     }
@@ -168,5 +176,41 @@ public class MemberService {
 
         // DB에서 회원 정보 삭제 (Hard Delete 방식)
         memberRepository.delete(member);
+    }
+
+    /**
+     * 마이 프로필 조회
+     */
+    @Transactional(readOnly = true)
+    public ProfileResponse.ProfileDto getMyProfile(Member member) {
+        Member findMember = memberRepository.findById(member.getMember_id())
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+
+        return ProfileResponse.ProfileDto.builder()
+                .profileImageUrl(findMember.getProfileImgUrl())
+                .nickname(findMember.getNickname())
+                .email(findMember.getEmail())
+                .build();
+    }
+
+    /**
+     * 마이 프로필 수정
+     */
+    public void updateMyProfile(Member member, MultipartFile profileImage, ProfileRequest.UpdateProfileDto request) {
+        String newKey = null;
+        String oldKey = member.getProfileImgUrl();
+        if (profileImage != null) {
+            newKey = s3UtilService.upload(profileImage, PROFILE_DIRECTORY); // 먼저 업로드
+        }
+        try {
+            memberTxService.setProfile(member, newKey, request);
+            // DB 성공 후에 기존 이미지 삭제
+            if (profileImage != null && oldKey != null) {
+                s3UtilService.delete(oldKey);
+            }
+        } catch (Exception e) {
+            if (newKey != null) s3UtilService.delete(newKey); // DB 실패 시 새 이미지 롤백
+            throw e;
+        }
     }
 }

@@ -11,24 +11,18 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Combination extends BaseEntity {
+public class FavoritePouch extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "combination_id")
+    @Column(name = "favorite_pouch_id")
     private Long id;
-
-    private String name;
-
-    @Column(columnDefinition = "TEXT")
-    private String content;
-
-    private boolean visibility;
-
-    @Column(columnDefinition = "TEXT")
-    private String imageUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pouch_id")
+    private Pouch pouch;
 }

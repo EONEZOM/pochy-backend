@@ -31,10 +31,13 @@ public enum ErrorCode {
     MEMBER_JWT_TOKEN_NULL(HttpStatus.UNAUTHORIZED, "MEMBER4013", "토큰이 존재하지 않습니다."),
     MEMBER_REDIS_TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "MEMBER4041", "Redis에서 토큰을 찾을 수 없습니다."),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "MEMBER4042", "회원이 존재하지 않습니다."),
+    MEMBER_NICKNAME_EXISTS(HttpStatus.BAD_REQUEST, "MEMBER400-2", "이미 존재하는 닉네임입니다."),
+    MEMBER_EMAIL_EXISTS(HttpStatus.BAD_REQUEST, "MEMBER400-3", "이미 존재하는 이메일입니다."),
 
     //S3 관련
     S3_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "S3500", "S3 서버 에러"),
     S3_INVALID_FILE(HttpStatus.BAD_REQUEST, "S34001", "잘못된 이미지 파일입니다."),
+    S3_DELETE_FAILED(HttpStatus.BAD_REQUEST, "S3400-2", "S3 삭제 실패"),
 
     //이미지 파일 관련
     FILE_NULL(HttpStatus.BAD_REQUEST, "FILE4001", "이미지 파일이 없습니다."),
@@ -52,7 +55,9 @@ public enum ErrorCode {
     OAUTH_NAVER_API_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "OAUTH5001", "네이버 로그인 서버 에러"),
     FEIGN_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "FEIGN500", "외부 API 서버 에러"),
 
-
+    //Pouch
+    POUCH_NOT_FOUND(HttpStatus.NOT_FOUND, "POUCH4041", "파우치가 존재하지 않습니다."),
+    POUCH_IS_PRIVATE(HttpStatus.BAD_REQUEST, "POUCH4001", "비공개 파우치입니다."),
 
 
     ;

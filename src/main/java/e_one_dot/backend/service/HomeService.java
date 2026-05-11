@@ -1,9 +1,8 @@
 package e_one_dot.backend.service;
 
 import e_one_dot.backend.domain.entity.Member;
-import e_one_dot.backend.domain.entity.WishCosmetics;
 import e_one_dot.backend.dto.home.HomeResponseDto;
-import e_one_dot.backend.repository.CombinationRepository;
+import e_one_dot.backend.repository.PouchRepository;
 import e_one_dot.backend.repository.MyCosmeticsRepository;
 import e_one_dot.backend.repository.WishCosmeticsRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +15,7 @@ import java.util.List;
 public class HomeService {
     private final WishCosmeticsRepository wishCosmeticsRepository;
     private final MyCosmeticsRepository myCosmeticsRepository;
-    private final CombinationRepository combinationRepository;
+    private final PouchRepository pouchRepository;
 
     /**
      * 홈 화면 데이터 조회
@@ -37,7 +36,7 @@ public class HomeService {
 
     //피드 조회
     private List<HomeResponseDto.Detail> getFeedList(Member member) {
-        return combinationRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
+        return pouchRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(feed -> HomeResponseDto.Detail.builder()
                         .id(feed.getId())
                         .imageUrl(feed.getImageUrl())
