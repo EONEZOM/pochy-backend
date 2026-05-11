@@ -64,6 +64,7 @@ public class FeedResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class FeedDetailDto {
+        private Long pouchId;
         private String profileImageUrl;
         private String userName;
         private String pouchName;
@@ -71,16 +72,4 @@ public class FeedResponse {
         private List<String> emoticonTypeList;
         private List<FindMyCosmeticsDto> myCosmeticsList;
     }
-
-    /*@Getter
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class MyCosmeticsDto {
-        private String productImageUrl;
-        private String content;
-        private Double xPoint;
-        private Double yPoint;
-        private Integer zIndex;
-    }*/
 }

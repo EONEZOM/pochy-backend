@@ -2,16 +2,18 @@ package e_one_dot.backend.service;
 
 import e_one_dot.backend.apiPayload.exception.BusinessBaseException;
 import e_one_dot.backend.apiPayload.exception.ErrorCode;
+import e_one_dot.backend.domain.entity.EmoticonPouch;
+import e_one_dot.backend.domain.entity.FavoritePouch;
 import e_one_dot.backend.domain.entity.Member;
+import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.feed.*;
-import e_one_dot.backend.repository.EmoticonPouchRepository;
-import e_one_dot.backend.repository.FavoritePouchRepository;
-import e_one_dot.backend.repository.MyCosmeticsPouchRepository;
-import e_one_dot.backend.repository.PouchRepository;
+import e_one_dot.backend.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,13 +22,18 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class FeedService {
     private final PouchRepository pouchRepository;
     private final EmoticonPouchRepository emoticonRepository;
     private final FavoritePouchRepository favoriteRepository;
     private final MyCosmeticsPouchRepository myCosmeticsPouchRepository;
+    private final MyCosmeticsRepository myCosmeticsRepository;
 
     private static final int DEFAULT_SIZE = 10;
+
+    @Value("${aws.s3.bucket-name}")
+    private String bucket;
 
     /**
      * 피드 목록 조회
@@ -129,6 +136,7 @@ public class FeedService {
         List<FindMyCosmeticsDto> myCosmeticsList = myCosmeticsPouchRepository.findByPouchId(pouchId);
 
         return FeedResponse.FeedDetailDto.builder()
+                .pouchId(findPouch.getPouchId())
                 .profileImageUrl(findPouch.getProfileImageUrl())
                 .userName(findPouch.getUserName())
                 .pouchName(findPouch.getPouchName())
@@ -136,6 +144,65 @@ public class FeedService {
                 .emoticonTypeList(emoticonTypeList)
                 .myCosmeticsList(myCosmeticsList)
                 .build();
+    }
+
+    /**
+     * 피드 화장품 목록 조회
+     */
+    public List<FindFeedCosmeticsDto> getFeedCosmetics(Long pouchId) {
+        return myCosmeticsRepository.findFeedCosmeticsListV2(pouchId).stream()
+                .peek(dto -> {
+                    //url에 버킷 경로 추가
+                    String url = dto.getProductImageUrl();
+                    dto.setUrl(url.startsWith("my_product_img/")? getPublicUrl(url) : url);
+                }).toList();
+    }
+
+    /**
+     * 피드 파우치 즐겨찾기
+     */
+    @Transactional
+    public void addFavorite(Member member, Long pouchId) {
+        Pouch pouch = pouchRepository.findById(pouchId).orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
+
+        //중복 검사
+        if (favoriteRepository.existsByMemberAndPouchId(member, pouchId)) {
+            throw new BusinessBaseException(ErrorCode.FAVORITE_ALREADY_EXIST);
+        }
+        favoriteRepository.save(FavoritePouch.builder()
+                .member(member)
+                .pouch(pouch)
+                .build());
+    }
+
+    /**
+     * 피드 파우치 즐겨찾기 해제
+     */
+    @Transactional
+    public void removeFavorite(Member member, Long pouchId) {
+        //이미 해제된 상태
+        if (!favoriteRepository.existsByMemberAndPouchId(member, pouchId)) {
+            throw new BusinessBaseException(ErrorCode.FAVORITE_ALREADY_REMOVED);
+        }
+        favoriteRepository.deleteByMemberAndPouchId(member, pouchId);
+    }
+
+    /**
+     * 피드 파우치에 이모티콘 반응 누르기
+     */
+    @Transactional
+    public void addEmoticon(Member member, Long pouchId, String type) {
+        Pouch pouch = pouchRepository.findById(pouchId).orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
+
+        //중복 검사 - 이미 같은 사용자가 같은 파우치에 같은 타입의 이모티콘을 눌렀으면 에러
+        if (emoticonRepository.existsByMemberAndPouchAndType(member, pouch, type)) {
+            throw new BusinessBaseException(ErrorCode.EMOTICON_ALREADY_EXIST);
+        }
+        emoticonRepository.save(EmoticonPouch.builder()
+                        .type(type)
+                        .member(member)
+                        .pouch(pouch)
+                        .build());
     }
 
 
@@ -149,5 +216,9 @@ public class FeedService {
                     .add(row.getType());
         }
         return emoticonMap;
+    }
+
+    private String getPublicUrl(String key) {
+        return key == null? null : "https://" + bucket + ".s3.amazonaws.com/" + key;
     }
 }

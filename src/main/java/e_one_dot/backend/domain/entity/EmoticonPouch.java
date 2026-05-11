@@ -11,6 +11,15 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(
+        //유니크 제약
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_member_pouch_type",
+                        columnNames = {"member_id", "pouch_id", "type"}
+                )
+        }
+)
 public class EmoticonPouch extends BaseEntity {
 
     @Id

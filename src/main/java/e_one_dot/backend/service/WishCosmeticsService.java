@@ -152,10 +152,10 @@ public class WishCosmeticsService {
             String productImageUrl = wishCosmetics.getImgUrl();
             String captureImageUrl = wishCosmetics.getCaptureUrl();
             if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-                productImageUrl = productImageUrl.startsWith("product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+                productImageUrl = productImageUrl.startsWith("wish_product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
             }
             if (captureImageUrl != null && !captureImageUrl.isEmpty() ) {
-                captureImageUrl = captureImageUrl.startsWith("capture_img/")? getPublicUrl(captureImageUrl) : captureImageUrl;
+                captureImageUrl = captureImageUrl.startsWith("wish_capture_img/")? getPublicUrl(captureImageUrl) : captureImageUrl;
             }
             return WishCosmeticsResponse.ReadListDto.builder()
                     .wishCosmeticsId(wishCosmetics.getId())
@@ -182,7 +182,7 @@ public class WishCosmeticsService {
 
         String productImageUrl = wishCosmetics.getImgUrl();
         if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-            productImageUrl = productImageUrl.startsWith("product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+            productImageUrl = productImageUrl.startsWith("wish_product_img")? getPublicUrl(productImageUrl) : productImageUrl;
         }
 
         return WishCosmeticsResponse.ReadDetailDto.builder()
