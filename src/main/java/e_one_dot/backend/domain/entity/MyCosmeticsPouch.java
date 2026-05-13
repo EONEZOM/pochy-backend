@@ -1,13 +1,11 @@
 package e_one_dot.backend.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -33,4 +31,8 @@ public class MyCosmeticsPouch extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "my_cosmetics_id")
     private MyCosmetics myCosmetics;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "wappen_id")
+    private Wappen wappen;
 }

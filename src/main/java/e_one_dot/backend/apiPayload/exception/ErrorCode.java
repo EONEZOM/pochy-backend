@@ -50,6 +50,10 @@ public enum ErrorCode {
     WISH_DIRECT_IMAGE_INVALID(HttpStatus.BAD_REQUEST, "WISH400-1", "directImages가 존재하지 않거나 Index 범위가 올바르지 않습니다."),
     WISH_CAPTURE_IMAGE_INVALID(HttpStatus.BAD_REQUEST, "WISH400-2", "Capture Image Index 범위가 올바르지 않습니다."),
 
+    //MyCosmetics
+    MY_COSMETIC_NOT_FOUND(HttpStatus.NOT_FOUND, "MY404", "내 화장품이 존재하지 않습니다."),
+    MY_COSMETIC_OWNER_INVALID(HttpStatus.BAD_REQUEST, "MY400", "내 화장품이 아닙니다."),
+
     //oauth 소셜 로그인 관련
     OAUTH_INVALID_STATE_CODE(HttpStatus.BAD_REQUEST, "OAUTH4001", "state 코드가 유효하지 않습니다."),
     OAUTH_NAVER_API_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "OAUTH5001", "네이버 로그인 서버 에러"),
@@ -58,6 +62,7 @@ public enum ErrorCode {
     //Pouch
     POUCH_NOT_FOUND(HttpStatus.NOT_FOUND, "POUCH4041", "파우치가 존재하지 않습니다."),
     POUCH_IS_PRIVATE(HttpStatus.BAD_REQUEST, "POUCH4001", "비공개 파우치입니다."),
+    POUCH_OWNER_INVALID(HttpStatus.UNAUTHORIZED, "POUCH4011", "다른 사람의 파우치입니다."),
 
     //FavoritePouch
     FAVORITE_ALREADY_EXIST(HttpStatus.BAD_REQUEST, "FAVORITE400-1", "이미 즐겨찾기를 눌렀습니다."),

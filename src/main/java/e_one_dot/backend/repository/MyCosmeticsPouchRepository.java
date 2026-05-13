@@ -20,4 +20,7 @@ public interface MyCosmeticsPouchRepository extends JpaRepository<MyCosmeticsPou
         where mp.pouch.id = :pouchId
 """)
     List<FindMyCosmeticsDto> findByPouchId(@Param("pouchId") Long pouchId);
+
+    // 특정 파우치 내 특정 화장품이 담겨 있는지 확인
+    boolean existsByPouchIdAndMyCosmeticsId(Long pouchId, Long myCosmeticsId);
 }
