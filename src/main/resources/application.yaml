@@ -64,6 +64,8 @@ aws:
     secret-key: ${S3_SECRET_KEY}
     bucket-name: ${S3_BUCKET_NAME}
   region: ap-northeast-2
+  cloudfront:
+    domain: ${CLOUD_FRONT_DOMAIN}
 
 naver:
   oauth:

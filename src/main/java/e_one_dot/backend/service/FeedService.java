@@ -32,8 +32,8 @@ public class FeedService {
 
     private static final int DEFAULT_SIZE = 10;
 
-    @Value("${aws.s3.bucket-name}")
-    private String bucket;
+    @Value("${aws.cloudfront.domain}")
+    private String domain;
 
     /**
      * 피드 목록 조회
@@ -219,6 +219,6 @@ public class FeedService {
     }
 
     private String getPublicUrl(String key) {
-        return key == null? null : "https://" + bucket + ".s3.amazonaws.com/" + key;
+        return key == null? null : "https://" + domain + "/" + key;
     }
 }

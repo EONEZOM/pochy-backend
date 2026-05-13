@@ -35,8 +35,8 @@ public class WishCosmeticsService {
     private final WishCosmeticsTxService wishCosmeticsTxService;
     private final WishCosmeticsRepository wishCosmeticsRepository;
 
-    @Value("${aws.s3.bucket-name}")
-    private String bucket;
+    @Value("${aws.cloudfront.domain}")
+    private String domain;
 
     /**
      * 위시 화장품 (여러 개) 저장
@@ -239,7 +239,7 @@ public class WishCosmeticsService {
     //=============================================================================================
     //URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
     private String getPublicUrl(String key) {
-        return key == null? null : "https://" + bucket + ".s3.amazonaws.com/" + key;
+        return key == null? null : "https://" + domain + "/" + key;
     }
 
     //S3에 캡처 이미지 병렬 업로드
