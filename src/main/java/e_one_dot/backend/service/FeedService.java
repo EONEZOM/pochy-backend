@@ -8,6 +8,7 @@ import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.feed.*;
 import e_one_dot.backend.repository.*;
+import e_one_dot.backend.service.image.ImageUrlUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +30,7 @@ public class FeedService {
     private final FavoritePouchRepository favoriteRepository;
     private final MyCosmeticsPouchRepository myCosmeticsPouchRepository;
     private final MyCosmeticsRepository myCosmeticsRepository;
+    private final ImageUrlUtil imageUrlUtil;
 
     private static final int DEFAULT_SIZE = 10;
 
@@ -154,7 +156,7 @@ public class FeedService {
                 .peek(dto -> {
                     //url에 버킷 경로 추가
                     String url = dto.getProductImageUrl();
-                    dto.setUrl(url.startsWith("my_product_img/")? getPublicUrl(url) : url);
+                    dto.setUrl(url.startsWith("my_product_img/")? imageUrlUtil.getCdnUrl(url) : url);
                 }).toList();
     }
 
@@ -216,9 +218,5 @@ public class FeedService {
                     .add(row.getType());
         }
         return emoticonMap;
-    }
-
-    private String getPublicUrl(String key) {
-        return key == null? null : "https://" + domain + "/" + key;
     }
 }

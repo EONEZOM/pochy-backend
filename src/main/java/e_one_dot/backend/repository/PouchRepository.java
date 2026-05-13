@@ -4,6 +4,7 @@ import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.feed.FindPouchDto;
 import e_one_dot.backend.repository.querydsl.PouchCustomRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -38,4 +39,6 @@ public interface PouchRepository extends JpaRepository<Pouch, Long>, PouchCustom
         where p.id = :pouchId
 """)
     Optional<FindPouchDto> findPouchDetail(@Param("pouchId") Long pouchId);
+
+    Page<e_one_dot.backend.dto.pouch.FindPouchDto> findAllByMember(Member member, Pageable pageable);
 }
