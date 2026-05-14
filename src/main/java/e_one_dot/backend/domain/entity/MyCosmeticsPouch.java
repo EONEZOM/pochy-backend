@@ -15,7 +15,7 @@ public class MyCosmeticsPouch extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String content;
+    private String content; // 조합 내 화장품 설명
 
     private Double xPoint;
 
@@ -23,15 +23,16 @@ public class MyCosmeticsPouch extends BaseEntity {
 
     private Integer zIndex;
 
+    private String name;
+    private String brand;
+    private String category;
+    private String subCategory;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pouch_id")
-    private Pouch pouch;
+    private Pouch pouch; // 파우치 id
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "my_cosmetics_id")
-    private MyCosmetics myCosmetics;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "wappen_id")
-    private Wappen wappen;
+    private MyCosmetics myCosmetics; // 내 화장품 id
 }

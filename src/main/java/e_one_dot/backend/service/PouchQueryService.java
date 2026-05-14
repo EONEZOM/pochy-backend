@@ -40,7 +40,6 @@ public class PouchQueryService {
                         .yPoint(item.getYPoint())
                         .zIndex(item.getZIndex())
                         .myCosmeticId(item.getMyCosmetics() != null ? item.getMyCosmetics().getId() : null)
-                        .wappenId(item.getWappen() != null ? item.getWappen().getId() : null)
                         .build())
                 .collect(Collectors.toList());
 

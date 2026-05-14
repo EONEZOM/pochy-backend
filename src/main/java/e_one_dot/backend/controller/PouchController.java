@@ -3,6 +3,7 @@ package e_one_dot.backend.controller;
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.common.auth.CustomUserDetails;
 import e_one_dot.backend.dto.PouchRequestDTO;
+import e_one_dot.backend.dto.WappenRequestDTO;
 import e_one_dot.backend.dto.wishCosmetics.PouchResponseDTO;
 import e_one_dot.backend.service.PouchCommandService;
 import e_one_dot.backend.service.PouchQueryService;
@@ -11,6 +12,7 @@ import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.pouch.PouchRequest;
 import e_one_dot.backend.dto.pouch.PouchResponse;
 import e_one_dot.backend.service.PouchService;
+import e_one_dot.backend.service.WappenCommandService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,18 +28,23 @@ import org.springframework.web.multipart.MultipartFile;
 public class PouchController {
     private final PouchCommandService pouchCommandService;
     private final PouchQueryService pouchQueryService;
+    private final WappenCommandService wappenCommandService;
 
     private final PouchService pouchService;
 
-    @PostMapping("/items")
-    public ApiResponseDTO<String> addItemToPouch(
+    // 파우치에 화장품 등록
+    @PostMapping("/cosmetics")
+    public ApiResponseDTO<String> addCosmeticsToPouch(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody PouchRequestDTO.AddItemListDto request){
+            @RequestBody PouchRequest.CombinedAddDto request){
         // 서비스 호출하여 데이터 저장
-        pouchCommandService.addItemToPouch(userDetails.getMember(), request);
+        pouchCommandService.addCosmeticsToPouch(userDetails.getMember(), request.getCosmeticList());
+        wappenCommandService.addWappensToPouch(userDetails.getMember(), request.getWappenList());
 
         return ApiResponseDTO.onSuccess("파우치에 아이템을 성공적으로 담았습니다.");
     }
+
+    //파우치 상세 조회
     @GetMapping("/{pouchId}")
     public ApiResponseDTO<PouchResponseDTO.PouchDetailDto> getPouchDetail(
             @AuthenticationPrincipal CustomUserDetails userDetails,

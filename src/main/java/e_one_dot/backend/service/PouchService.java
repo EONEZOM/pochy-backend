@@ -66,9 +66,6 @@ public class PouchService {
             url = s3UtilService.upload(pouchImage, POUCH_DIRECTORY);
         }
 
-        //와펜 조합 수정 - 엔티티부터..
-
-
         //화장품 조합 수정
         myCosmeticsPouchRepository.deleteAllByPouch(pouch);
         List<MyCosmeticsPouch> myCosmeticsPouches = request.getCosmeticList().stream()

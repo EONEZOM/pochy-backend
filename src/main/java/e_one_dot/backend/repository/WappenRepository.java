@@ -8,6 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface WappenRepository extends JpaRepository<Wappen, Long> {
-    Optional<Wappen> findByName(String name);
-    boolean existsByName(String name);
+
 }

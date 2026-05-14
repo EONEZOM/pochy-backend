@@ -16,9 +16,7 @@ public class WappenPouch extends BaseEntity {
     private Long id;
 
     private Double xPoint;
-
     private Double yPoint;
-
     private Integer zIndex;
 
     @ManyToOne(fetch = FetchType.LAZY)

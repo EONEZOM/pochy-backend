@@ -16,8 +16,4 @@ public class Wappen extends BaseEntity {
     private Long id;
 
     private String imageUrl;
-    private String name;
-
-    @Column(columnDefinition = "TEXT")
-    private String imgUrl;
 }

@@ -1,5 +1,7 @@
 package e_one_dot.backend.dto.pouch;
 
+import e_one_dot.backend.dto.PouchRequestDTO;
+import e_one_dot.backend.dto.WappenRequestDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -40,5 +42,11 @@ public class PouchRequest {
         Double xPoint;
         Double yPoint;
         Integer zIndex;
+    }
+
+    @Getter
+    public static class CombinedAddDto {
+        private PouchRequestDTO.AddCosmeticListDto cosmeticList;
+        private WappenRequestDTO.AddWappenListDto wappenList;
     }
 }

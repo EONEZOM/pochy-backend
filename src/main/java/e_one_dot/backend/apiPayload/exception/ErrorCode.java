@@ -74,11 +74,6 @@ public enum ErrorCode {
 
     //EmoticonPouch
     EMOTICON_ALREADY_EXIST(HttpStatus.BAD_REQUEST, "EMOTICON400-1", "이미 해당 이모티콘을 눌렀습니다."),
-
-    //MyCosmetic
-    MY_COSMETIC_NOT_FOUND(HttpStatus.NOT_FOUND, "MY_COSMETIC404-1", "해당 마이 화장품을 찾을 수 없습니다."),
-
-
     ;
 
 
