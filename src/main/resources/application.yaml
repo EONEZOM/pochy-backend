@@ -65,7 +65,7 @@ aws:
     bucket-name: ${S3_BUCKET_NAME}
   region: ap-northeast-2
   cloudfront:
-    domain: ${CLOUD_FRONT_DOMAIN}
+    domain: your-domain-here.com #${CLOUD_FRONT_DOMAIN}
 
 naver:
   oauth:
@@ -81,3 +81,4 @@ kakao:
   client-id: ${KAKAO_REST_API_KEY}
   client-secret: ${KAKAO_CLIENT_SECRET}
   redirect-uri: ${KAKAO_REDIRECT_URI:http://localhost:8080/api/login/oauth2/kakao}
+
