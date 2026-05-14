@@ -48,6 +48,8 @@ public class Pouch extends BaseEntity {
 
     public void update(PouchRequest.UpdateDto request, String imageUrl) {
         this.name = request.getTheme();
-        this.imageUrl = imageUrl;
+        if (imageUrl != null) {
+            this.imageUrl = imageUrl;
+        }
     }
 }
