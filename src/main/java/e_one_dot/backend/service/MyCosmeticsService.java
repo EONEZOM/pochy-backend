@@ -7,6 +7,7 @@ import e_one_dot.backend.domain.entity.MyCosmetics;
 import e_one_dot.backend.dto.MyCosmeticsRequestDTO;
 import e_one_dot.backend.dto.MyCosmeticsResponseDTO;
 import e_one_dot.backend.repository.MyCosmeticsRepository;
+import e_one_dot.backend.service.image.ImageUrlUtil;
 import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,9 +32,7 @@ public class MyCosmeticsService {
 
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final S3UtilService s3UtilService;
-
-    @Value("${aws.cloudfront.domain}")
-    private String domain;
+    private final ImageUrlUtil imageUrlUtil;
 
     /**
      * [V2] 내 화장품 여러 개 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
@@ -210,10 +209,10 @@ public class MyCosmeticsService {
             String captureImageUrl = entity.getCaptureUrl();
 
             if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-                productImageUrl = productImageUrl.startsWith("my_product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+                productImageUrl = productImageUrl.startsWith("my_product_img/")? imageUrlUtil.getCdnUrl(productImageUrl) : productImageUrl;
             }
             if (captureImageUrl != null && !captureImageUrl.isEmpty() ) {
-                captureImageUrl = captureImageUrl.startsWith("my_cosmetics_capture/")? getPublicUrl(captureImageUrl) : captureImageUrl;
+                captureImageUrl = captureImageUrl.startsWith("my_cosmetics_capture/")? imageUrlUtil.getCdnUrl(captureImageUrl) : captureImageUrl;
             }
                     return MyCosmeticsResponseDTO.builder()
                             .id(entity.getId())
@@ -259,7 +258,7 @@ public class MyCosmeticsService {
         //url 구분
         String productImageUrl = entity.getImgUrl();
         if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-            productImageUrl = productImageUrl.startsWith("my_product_img")? getPublicUrl(productImageUrl) : productImageUrl;
+            productImageUrl = productImageUrl.startsWith("my_product_img")? imageUrlUtil.getCdnUrl(productImageUrl) : productImageUrl;
         }
 
         // 엔티티를 DTO로 변환하여 반환함
@@ -273,7 +272,7 @@ public class MyCosmeticsService {
                 .feature(entity.getFeature())
                 .memo(entity.getMemo())
                 .imgUrl(productImageUrl)
-                .captureUrl(entity.getCaptureUrl() == null? null : getPublicUrl(entity.getCaptureUrl()))
+                .captureUrl(entity.getCaptureUrl() == null? null : imageUrlUtil.getCdnUrl(entity.getCaptureUrl()))
                 .createdAt(entity.getCreatedDate())
                 .build();
     }
@@ -281,8 +280,4 @@ public class MyCosmeticsService {
     /*public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, Pageable pageable) {
 
     }*/
-
-    private String getPublicUrl(String key) {
-        return key == null? null : "https://" + domain + "/" + key;
-    }
 }

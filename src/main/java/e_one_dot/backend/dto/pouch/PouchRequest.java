@@ -1,0 +1,44 @@
+package e_one_dot.backend.dto.pouch;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+public class PouchRequest {
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UpdateDto {
+        String theme;
+        List<CosmeticsDto> cosmeticList;
+        List<WappenDto> wappenList;
+    }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class CosmeticsDto {
+        Long cosmeticId;
+        String memo;
+        Double xPoint;
+        Double yPoint;
+        Integer zIndex;
+    }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class WappenDto {
+        Long wappenId;
+        Double xPoint;
+        Double yPoint;
+        Integer zIndex;
+    }
+}

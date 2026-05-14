@@ -6,14 +6,16 @@ import lombok.*;
 @Entity
 @Getter
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor(access = AccessLevel.PROTECTED)
-public class Wappen extends BaseEntity{
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+public class Wappen extends BaseEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "wappen_id")
     private Long id;
 
+    private String imageUrl;
     private String name;
 
     @Column(columnDefinition = "TEXT")
