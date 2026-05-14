@@ -9,6 +9,7 @@ import e_one_dot.backend.dto.wishCosmetics.Type;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsRequest;
 import e_one_dot.backend.dto.wishCosmetics.WishCosmeticsResponse;
 import e_one_dot.backend.repository.WishCosmeticsRepository;
+import e_one_dot.backend.service.image.ImageUrlUtil;
 import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,9 +35,7 @@ public class WishCosmeticsService {
     private final S3UtilService s3UtilService;
     private final WishCosmeticsTxService wishCosmeticsTxService;
     private final WishCosmeticsRepository wishCosmeticsRepository;
-
-    @Value("${aws.cloudfront.domain}")
-    private String domain;
+    private final ImageUrlUtil imageUrlUtil;
 
     /**
      * 위시 화장품 (여러 개) 저장
@@ -152,10 +151,10 @@ public class WishCosmeticsService {
             String productImageUrl = wishCosmetics.getImgUrl();
             String captureImageUrl = wishCosmetics.getCaptureUrl();
             if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-                productImageUrl = productImageUrl.startsWith("wish_product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+                productImageUrl = productImageUrl.startsWith("wish_product_img/")? imageUrlUtil.getCdnUrl(productImageUrl) : productImageUrl;
             }
             if (captureImageUrl != null && !captureImageUrl.isEmpty() ) {
-                captureImageUrl = captureImageUrl.startsWith("wish_capture_img/")? getPublicUrl(captureImageUrl) : captureImageUrl;
+                captureImageUrl = captureImageUrl.startsWith("wish_capture_img/")? imageUrlUtil.getCdnUrl(captureImageUrl) : captureImageUrl;
             }
             return WishCosmeticsResponse.ReadListDto.builder()
                     .wishCosmeticsId(wishCosmetics.getId())
@@ -182,7 +181,7 @@ public class WishCosmeticsService {
 
         String productImageUrl = wishCosmetics.getImgUrl();
         if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-            productImageUrl = productImageUrl.startsWith("wish_product_img")? getPublicUrl(productImageUrl) : productImageUrl;
+            productImageUrl = productImageUrl.startsWith("wish_product_img")? imageUrlUtil.getCdnUrl(productImageUrl) : productImageUrl;
         }
 
         return WishCosmeticsResponse.ReadDetailDto.builder()
@@ -194,7 +193,7 @@ public class WishCosmeticsService {
                 .price(wishCosmetics.getPrice())
                 .feature(wishCosmetics.getFeature())
                 .memo(wishCosmetics.getMemo())
-                .captureImageUrl(wishCosmetics.getCaptureUrl() == null? null : getPublicUrl(wishCosmetics.getCaptureUrl()))
+                .captureImageUrl(wishCosmetics.getCaptureUrl() == null? null : imageUrlUtil.getCdnUrl(wishCosmetics.getCaptureUrl()))
                 .productImageUrl(productImageUrl)
                 .build();
     }
@@ -237,11 +236,6 @@ public class WishCosmeticsService {
 
 
     //=============================================================================================
-    //URL 생성 -> 조회할 때 필요(나중에 CDN 도입할 때 도메인 변경)
-    private String getPublicUrl(String key) {
-        return key == null? null : "https://" + domain + "/" + key;
-    }
-
     //S3에 캡처 이미지 병렬 업로드
     private List<String> getCaptureImagesUrl(List<MultipartFile> captureImages, String directory) {
         return IntStream.range(0, captureImages.size())
