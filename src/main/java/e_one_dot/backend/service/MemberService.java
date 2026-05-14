@@ -11,6 +11,7 @@ import e_one_dot.backend.dto.oauth.KakaoUserInfoResponseDto;
 import e_one_dot.backend.dto.profile.ProfileRequest;
 import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.repository.MemberRepository;
+import e_one_dot.backend.service.image.ImageUrlUtil;
 import e_one_dot.backend.service.image.ProfileDefaultImageService;
 import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class MemberService {
     private final S3UtilService s3UtilService;
     private final MemberTxService memberTxService;
     private final ProfileDefaultImageService defaultImageService;
+    private final ImageUrlUtil imageUrlUtil;
 
     private static final String PROFILE_DIRECTORY = "profile_img";
 
@@ -211,7 +213,7 @@ public class MemberService {
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
 
         return ProfileResponse.ProfileDto.builder()
-                .profileImageUrl(findMember.getProfileImgUrl())
+                .profileImageUrl(imageUrlUtil.getCdnUrl(findMember.getProfileImgUrl()))
                 .nickname(findMember.getNickname())
                 .email(findMember.getEmail())
                 .build();
