@@ -26,7 +26,7 @@ public class DataInitializer implements CommandLineRunner {
                 PouchName.builder().name("출근용 파우치").build(),
                 PouchName.builder().name("데이트 파우치").build(),
                 PouchName.builder().name("코덕 파우치").build(),
-                PouchName.builder().name("궁극의 코덕용 파우치").build()
+                PouchName.builder().name("궁극의 코덕 파우치").build()
         );
 
         pouchNameRepository.saveAll(defaultNames);

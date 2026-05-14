@@ -65,7 +65,7 @@ aws:
     bucket-name: ${S3_BUCKET_NAME}
   region: ap-northeast-2
   cloudfront:
-    domain: your-domain-here.com #${CLOUD_FRONT_DOMAIN}
+    domain: ${CLOUD_FRONT_DOMAIN}
 
 naver:
   oauth:
