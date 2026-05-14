@@ -63,6 +63,10 @@ public enum ErrorCode {
     POUCH_NOT_FOUND(HttpStatus.NOT_FOUND, "POUCH4041", "파우치가 존재하지 않습니다."),
     POUCH_IS_PRIVATE(HttpStatus.BAD_REQUEST, "POUCH4001", "비공개 파우치입니다."),
     POUCH_OWNER_INVALID(HttpStatus.UNAUTHORIZED, "POUCH4011", "다른 사람의 파우치입니다."),
+    INVALID_POUCH_ITEM_REQUEST(HttpStatus.BAD_REQUEST, "POUCH400", "잘못된 아이템 요청입니다."),
+
+    //Wappen
+    WAPPEN_NOT_FOUND(HttpStatus.NOT_FOUND, "WAPEN4011", "와펜이 존재하지 않습니다."),
 
     //FavoritePouch
     FAVORITE_ALREADY_EXIST(HttpStatus.BAD_REQUEST, "FAVORITE400-1", "이미 즐겨찾기를 눌렀습니다."),
