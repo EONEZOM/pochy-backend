@@ -32,6 +32,9 @@ public class MyCosmeticsService {
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final S3UtilService s3UtilService;
 
+    @Value("${aws.cloudfront.domain}")
+    private String domain;
+
     /**
      * [V2] 내 화장품 여러 개 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
      */
@@ -202,15 +205,27 @@ public class MyCosmeticsService {
         Slice<MyCosmetics> slice = myCosmeticsRepository.search(
                 member, keyword, category, subCategory, lastId, size, sort);
 
-        return slice.map(entity -> MyCosmeticsResponseDTO.builder()
-                .id(entity.getId())
-                .name(entity.getName())
-                .brand(entity.getBrand())
-                .category(entity.getCategory())
-                .subCategory(entity.getSubCategory())
-                .imgUrl(entity.getImgUrl()) // 필요 시 getPublicUrl(entity.getImgUrl()) 적용
-                .createdAt(entity.getCreatedDate())
-                .build()
+        return slice.map(entity -> {
+            String productImageUrl = entity.getImgUrl();
+            String captureImageUrl = entity.getCaptureUrl();
+
+            if (productImageUrl != null && !productImageUrl.isEmpty() ) {
+                productImageUrl = productImageUrl.startsWith("my_product_img/")? getPublicUrl(productImageUrl) : productImageUrl;
+            }
+            if (captureImageUrl != null && !captureImageUrl.isEmpty() ) {
+                captureImageUrl = captureImageUrl.startsWith("my_cosmetics_capture/")? getPublicUrl(captureImageUrl) : captureImageUrl;
+            }
+                    return MyCosmeticsResponseDTO.builder()
+                            .id(entity.getId())
+                            .name(entity.getName())
+                            .brand(entity.getBrand())
+                            .category(entity.getCategory())
+                            .subCategory(entity.getSubCategory())
+                            .imgUrl(productImageUrl)
+                            .captureUrl(captureImageUrl)
+                            .createdAt(entity.getCreatedDate())
+                            .build();
+                }
         );
 
         /*
@@ -240,6 +255,13 @@ public class MyCosmeticsService {
         MyCosmetics entity =
                 myCosmeticsRepository.findByIdAndMember(id, member)
                         .orElseThrow(() -> new BusinessBaseException(ErrorCode.NOT_FOUND));
+
+        //url 구분
+        String productImageUrl = entity.getImgUrl();
+        if (productImageUrl != null && !productImageUrl.isEmpty() ) {
+            productImageUrl = productImageUrl.startsWith("my_product_img")? getPublicUrl(productImageUrl) : productImageUrl;
+        }
+
         // 엔티티를 DTO로 변환하여 반환함
         return MyCosmeticsResponseDTO.builder()
                 .id(entity.getId())
@@ -250,8 +272,8 @@ public class MyCosmeticsService {
                 /*.price(entity.getPrice())*/
                 .feature(entity.getFeature())
                 .memo(entity.getMemo())
-                .imgUrl(entity.getImgUrl())
-                .captureUrl(entity.getCaptureUrl())
+                .imgUrl(productImageUrl)
+                .captureUrl(entity.getCaptureUrl() == null? null : getPublicUrl(entity.getCaptureUrl()))
                 .createdAt(entity.getCreatedDate())
                 .build();
     }
@@ -259,4 +281,8 @@ public class MyCosmeticsService {
     /*public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, Pageable pageable) {
 
     }*/
+
+    private String getPublicUrl(String key) {
+        return key == null? null : "https://" + domain + "/" + key;
+    }
 }
