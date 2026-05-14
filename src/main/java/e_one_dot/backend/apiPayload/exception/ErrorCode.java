@@ -69,6 +69,9 @@ public enum ErrorCode {
     //MyCosmetic
     MY_COSMETIC_NOT_FOUND(HttpStatus.NOT_FOUND, "MY_COSMETIC404-1", "해당 마이 화장품을 찾을 수 없습니다."),
 
+    //Wappen
+    WAPPEN_NOT_FOUND(HttpStatus.NOT_FOUND, "WAPPEN404-1", "해당 와펜을 찾을 수 없습니다."),
+
 
     ;
 

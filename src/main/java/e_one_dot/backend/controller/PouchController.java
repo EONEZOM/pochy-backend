@@ -49,7 +49,7 @@ public class PouchController {
     public ApiResponseDTO<PouchResponse.UpdateDto> updatePouch(
             @AuthUser Member member,
             @PathVariable("pouchId") Long pouchId,
-            @RequestPart(required = false) MultipartFile pouchImage,  //이미지도 저장해야되는지 모르겟음.. 피드나 공유할 때 필요하려나
+            @RequestPart(required = false) MultipartFile pouchImage,  //이미지도 저장해야되는지 모르겟음.. 피드나 공유할 때 필요하려나 -> 파우치 목록 조회에서는 이미지로 보내주는게 간단할 것 같음
             @RequestPart PouchRequest.UpdateDto request) {
         return ApiResponseDTO.onSuccess(pouchService.updatePouch(member, pouchId, pouchImage, request));
     }
