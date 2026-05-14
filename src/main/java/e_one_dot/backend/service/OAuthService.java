@@ -6,6 +6,7 @@ import e_one_dot.backend.common.auth.JwtTokenProvider;
 import e_one_dot.backend.dto.oauth.NaverResponseDto;
 import e_one_dot.backend.dto.oauth.OAuthResponseDto;
 import e_one_dot.backend.repository.MemberRepository;
+import e_one_dot.backend.service.image.ProfileDefaultImageService;
 import e_one_dot.backend.service.oauth.NaverAuthClient;
 import e_one_dot.backend.service.oauth.NaverUserInfoClient;
 import jakarta.servlet.http.Cookie;
@@ -32,6 +33,7 @@ public class OAuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenService refreshTokenService;
     private final RedisTemplate<String, String> redisTemplate;
+    private final ProfileDefaultImageService defaultImageService;
 
     @Value("${naver.oauth.client-id}")
     private String clientId;
@@ -91,6 +93,10 @@ public class OAuthService {
 
         //회원 중복 검사 -> 회원가입
         if (!memberRepository.existsByEmail(email)) {  //race condition -> email 유니크 제약
+            //프로필 이미지가 없거나 네이버 기본 이미지인 경우
+            if (profileImage == null || profileImage.isBlank() || profileImage.equals("https://ssl.pstatic.net/static/pwe/address/img_profile.png")) {
+                profileImage = defaultImageService.getRandomImage();
+            }
             oAuthTxService.joinMember(email, nickname, profileImage);
         }
 
