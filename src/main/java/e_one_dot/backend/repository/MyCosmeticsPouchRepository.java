@@ -1,6 +1,7 @@
 package e_one_dot.backend.repository;
 
 import e_one_dot.backend.domain.entity.MyCosmeticsPouch;
+import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.feed.FeedResponse;
 import e_one_dot.backend.dto.feed.FindMyCosmeticsDto;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,4 +21,6 @@ public interface MyCosmeticsPouchRepository extends JpaRepository<MyCosmeticsPou
         where mp.pouch.id = :pouchId
 """)
     List<FindMyCosmeticsDto> findByPouchId(@Param("pouchId") Long pouchId);
+
+    void deleteAllByPouch(Pouch pouch);
 }

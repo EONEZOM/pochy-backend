@@ -23,8 +23,16 @@ public class PouchResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class PouchDto {
-        long pouchId;
+        Long pouchId;
         String name;
         String imageUrl;
+    }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UpdateDto {
+        Long pouchId;
     }
 }

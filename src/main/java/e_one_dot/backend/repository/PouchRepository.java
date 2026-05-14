@@ -41,4 +41,6 @@ public interface PouchRepository extends JpaRepository<Pouch, Long>, PouchCustom
     Optional<FindPouchDto> findPouchDetail(@Param("pouchId") Long pouchId);
 
     Page<e_one_dot.backend.dto.pouch.FindPouchDto> findAllByMember(Member member, Pageable pageable);
+
+    Optional<Pouch> findByIdAndMember(Long pouchId, Member member);
 }

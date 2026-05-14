@@ -1,5 +1,6 @@
 package e_one_dot.backend.domain.entity;
 
+import e_one_dot.backend.dto.pouch.PouchRequest;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,4 +36,9 @@ public class Pouch extends BaseEntity {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "feed_pouch_id")
     private FeedPouch feedPouch;
+
+    public void update(PouchRequest.UpdateDto request, String imageUrl) {
+        this.name = request.getTheme();
+        this.imageUrl = imageUrl;
+    }
 }
