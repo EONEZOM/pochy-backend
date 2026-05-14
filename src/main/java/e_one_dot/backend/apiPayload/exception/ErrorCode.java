@@ -72,6 +72,11 @@ public enum ErrorCode {
     //Wappen
     WAPPEN_NOT_FOUND(HttpStatus.NOT_FOUND, "WAPPEN404-1", "해당 와펜을 찾을 수 없습니다."),
 
+    //프로필 기본 이미지
+    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "PROFILE404-1", "프로필 기본 이미지 조회 실패"),
+
+
+
 
     ;
 

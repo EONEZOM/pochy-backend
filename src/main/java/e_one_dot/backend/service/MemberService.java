@@ -11,6 +11,7 @@ import e_one_dot.backend.dto.oauth.KakaoUserInfoResponseDto;
 import e_one_dot.backend.dto.profile.ProfileRequest;
 import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.repository.MemberRepository;
+import e_one_dot.backend.service.image.ProfileDefaultImageService;
 import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,7 @@ public class MemberService {
     private final RefreshTokenService refreshTokenService;
     private final S3UtilService s3UtilService;
     private final MemberTxService memberTxService;
+    private final ProfileDefaultImageService defaultImageService;
 
     private static final String PROFILE_DIRECTORY = "profile_img";
 
@@ -58,9 +60,11 @@ public class MemberService {
                 .orElseGet(() -> {
                     isNew[0] = true; // 신규 가입임을 표시
                     String nickname = nicknameService.generateRandomNickname();
+                    String imageUrl = defaultImageService.getRandomImage();
                     return memberRepository.save(Member.builder()
                             .email(email)
                             .nickname(nickname)
+                            .profileImgUrl(imageUrl)
                             .role(Role.GUEST)
                             .joinType(JoinType.GENERAL)
                             .build());
@@ -143,12 +147,17 @@ public class MemberService {
                                 isNew[0] = true;
                                 // 랜덤 닉네임 가져와
                                 String nickname = nicknameService.generateRandomNickname();
+                                String profileUrl = userInfo.getKakao_account().getProfile().getProfile_image_url();
+                                //이미지 없으면 기본 이미지 저장
+                                if (profileUrl == null || profileUrl.isBlank()) {
+                                    profileUrl = defaultImageService.getRandomImage();
+                                }
                                 // 멤버로 저장해
                                 return memberRepository.save(Member.builder()
                                         .socialId(userInfo.getId())
                                         .email(email)
                                         .nickname(nickname)
-                                        .profileImgUrl(userInfo.getKakao_account().getProfile().getProfile_image_url())
+                                        .profileImgUrl(profileUrl)
                                         .role(Role.GUEST) // 처음엔 GUEST로 시작해서 닉네임 설정 유도
                                         .joinType(JoinType.KAKAO)
                                         .pushNotice(true)
