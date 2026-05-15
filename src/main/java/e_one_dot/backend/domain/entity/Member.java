@@ -48,15 +48,13 @@ public class Member extends BaseEntity{
     @Builder.Default
     private boolean isActive = true;
 
-    public void withdraw() {
+    public void withdraw(long withDrawDate) {
         this.isActive = false;
-    }
-
-    public void withDrawRename(long withDrawDate) {
         this.nickname = "탈퇴한 회원-"+withDrawDate;
-    }
-
-    public void withDrawRemail(long withDrawDate) {
         this.email += "-"+withDrawDate;
+
+        if (this.socialId != null) {
+            this.socialId += withDrawDate;
+        }
     }
 }

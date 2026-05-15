@@ -194,9 +194,7 @@ public class MemberService {
         // Redis에서 리프레시 토큰 삭제 (로그아웃 효과)
         refreshTokenService.deleteRefreshToken(member.getEmail());
 
-        member.withdraw();
-        member.withDrawRename(withdrawTime);
-        member.withDrawRemail(withdrawTime);
+        member.withdraw(withdrawTime);
     }
 
     @Transactional(readOnly = true)
