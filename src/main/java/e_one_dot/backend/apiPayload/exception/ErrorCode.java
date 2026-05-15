@@ -74,7 +74,7 @@ public enum ErrorCode {
 
     //프로필 기본 이미지
     PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "PROFILE404-1", "프로필 기본 이미지 조회 실패"),
-
+    PROFILE_DB_NOT_FOUND(HttpStatus.NOT_FOUND, "PROFILE404-2", "프로필 기본 이미지가 DB에 없음(서버 관리자에게 문의)"),
 
 
 
