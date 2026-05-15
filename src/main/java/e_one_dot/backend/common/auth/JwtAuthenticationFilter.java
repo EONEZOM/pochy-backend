@@ -22,6 +22,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 1. 헤더에서 토큰 꺼내기
         String token = resolveToken(request);
+        System.out.println("추출된 토큰: " + token); // 로그 확인용
         try {
             // 토큰이 존재하고 검증에 통과하면 인증 정보 저장
             if(token != null && jwtTokenProvider.validateToken(token)) {
@@ -29,7 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
         } catch (Exception e) {
-            // 여기서 예외를 던지지(throw) 마세요!
+            // 예외는 여기서 안 던짐
             // 토큰이 잘못되었더라도 그냥 인증되지 않은 상태로 다음 필터로 넘깁니다.
             // 그러면 permitAll()인 경로는 통과될 것이고, 인증이 필요한 경로는 나중에 거절될 겁니다.
             SecurityContextHolder.clearContext();

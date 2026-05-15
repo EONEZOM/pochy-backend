@@ -1,25 +1,62 @@
 package e_one_dot.backend.controller;
 
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
+import e_one_dot.backend.common.auth.CustomUserDetails;
+import e_one_dot.backend.domain.entity.Pouch;
+import e_one_dot.backend.dto.PouchRequestDTO;
+import e_one_dot.backend.dto.WappenRequestDTO;
+import e_one_dot.backend.dto.wishCosmetics.PouchResponseDTO;
+import e_one_dot.backend.service.PouchCommandService;
+import e_one_dot.backend.service.PouchQueryService;
 import e_one_dot.backend.common.auth.AuthUser;
 import e_one_dot.backend.domain.entity.Member;
 import e_one_dot.backend.dto.pouch.PouchRequest;
 import e_one_dot.backend.dto.pouch.PouchResponse;
 import e_one_dot.backend.service.PouchService;
+import e_one_dot.backend.service.WappenCommandService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import static org.springframework.http.ResponseEntity.ok;
+
 @RestController
 @RequestMapping("/api/pouches")
 @RequiredArgsConstructor
 public class PouchController {
+    private final PouchCommandService pouchCommandService;
+    private final PouchQueryService pouchQueryService;
+    private final WappenCommandService wappenCommandService;
 
     private final PouchService pouchService;
+
+    // 파우치에 화장품 등록
+    @PostMapping("/cosmetics")
+    public ApiResponseDTO<String> addCosmeticsToPouch(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestBody PouchRequest.CombinedAddDto request){
+        // 서비스 호출하여 데이터 저장
+        pouchCommandService.addCosmeticsToPouch(userDetails.getMember(), request.getCosmeticList());
+        wappenCommandService.addWappensToPouch(userDetails.getMember(), request.getWappenList());
+
+        return ApiResponseDTO.onSuccess("파우치에 아이템을 성공적으로 담았습니다.");
+    }
+
+    //파우치 상세 조회
+    @GetMapping("/{pouchId}")
+    public ApiResponseDTO<PouchResponse.PouchDetailDto> getPouchDetail(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long pouchId) {
+
+        PouchResponse.PouchDetailDto response = pouchQueryService.getPouchDetail(pouchId, userDetails.getMember());
+        return ApiResponseDTO.onSuccess(response);
+    }
 
     /**
      * 파우치 목록 조회
@@ -52,5 +89,16 @@ public class PouchController {
             @RequestPart(required = false) MultipartFile pouchImage,  //이미지도 저장해야되는지 모르겟음.. 피드나 공유할 때 필요하려나 -> 파우치 목록 조회에서는 이미지로 보내주는게 간단할 것 같음
             @RequestPart PouchRequest.UpdateDto request) {
         return ApiResponseDTO.onSuccess(pouchService.updatePouch(member, pouchId, pouchImage, request));
+    }
+
+    // 파우치 사진 저장
+    @PatchMapping(value = "/{pouchId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponseDTO<String> uploadPouchCompositeImage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long pouchId,
+            @RequestPart("pouchImage") MultipartFile pouchImage) {
+
+        String uploadedUrl = pouchService.savePouchImage(userDetails.getMember(), pouchId, pouchImage);
+        return ApiResponseDTO.onSuccess(uploadedUrl);
     }
 }

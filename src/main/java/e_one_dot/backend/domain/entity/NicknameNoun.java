@@ -15,7 +15,7 @@ public class NicknameNoun {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "nickname_noun_id")
-    private Long nickname_noun_id;
+    private Long id;
 
     private String noun;
 }

@@ -76,6 +76,30 @@ public class MyCosmeticsService {
                 .toList();
     }
 
+    // 내 화장품 단일 등록
+    @Transactional
+    public Long registerDirect(Member member, MultipartFile directImage, MultipartFile captureImage, MyCosmeticsRequestDTO.CreateDetailDtoV2 req) {
+
+        // 1. 이미지 업로드
+        String directImageUrl = s3UtilService.upload(directImage, PRODUCT_DIRECTORY);
+        String captureImageUrl = (captureImage != null) ? s3UtilService.upload(captureImage, CAPTURE_DIRECTORY) : null;
+
+        // 2. 엔티티 생성 및 저장
+        MyCosmetics myCosmetic = MyCosmetics.builder()
+                .name(req.name())
+                .brand(req.brand())
+                .category(req.category())
+                .subCategory(req.subCategory())
+                .feature(req.feature())
+                .memo(req.memo())
+                .imgUrl(directImageUrl)  // 직접 찍은 사진
+                .captureUrl(captureImageUrl)
+                .member(member)
+                .build();
+
+        return myCosmeticsRepository.save(myCosmetic).getId();
+    }
+
     // --- 헬퍼 메서드 영역 ---
 
     /**
@@ -171,6 +195,8 @@ public class MyCosmeticsService {
     }
      */
 
+
+    // 목록 조회(필터)
     public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, String keyword, String category,
                                                        String subCategory, Long lastId, Integer size, String sort) {
 

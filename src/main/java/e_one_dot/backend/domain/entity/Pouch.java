@@ -52,4 +52,8 @@ public class Pouch extends BaseEntity {
             this.imageUrl = imageUrl;
         }
     }
+
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 }

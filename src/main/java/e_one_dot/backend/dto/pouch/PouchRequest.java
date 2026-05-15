@@ -1,5 +1,7 @@
 package e_one_dot.backend.dto.pouch;
 
+import e_one_dot.backend.dto.PouchRequestDTO;
+import e_one_dot.backend.dto.WappenRequestDTO;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -47,5 +49,11 @@ public class PouchRequest {
         Double yPoint;
         @JsonProperty("zIndex")
         Integer zIndex;
+    }
+
+    @Getter
+    public static class CombinedAddDto {
+        private PouchRequestDTO.AddCosmeticListDto cosmeticList;
+        private WappenRequestDTO.AddWappenListDto wappenList;
     }
 }
