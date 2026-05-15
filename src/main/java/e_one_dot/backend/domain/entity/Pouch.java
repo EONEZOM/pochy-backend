@@ -50,4 +50,8 @@ public class Pouch extends BaseEntity {
         this.name = request.getTheme();
         this.imageUrl = imageUrl;
     }
+
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 }

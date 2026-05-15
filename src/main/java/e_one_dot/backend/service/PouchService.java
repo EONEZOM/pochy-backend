@@ -89,4 +89,27 @@ public class PouchService {
                 .pouchId(pouch.getId())
                 .build();
     }
+
+    /**
+     * 파우치 완성 이미지 저장
+     */
+    @Transactional
+    public String savePouchImage(Member member, Long pouchId, MultipartFile pouchImage) {
+        // 1. 이미지 대상 파우치 조회
+        Pouch pouch = pouchRepository.findByIdAndMember(pouchId, member)
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
+
+        // 2. 기존 이미지가 있다면 삭제 (덮어쓰기 방지)
+        if (pouch.getImageUrl() != null && !pouch.getImageUrl().isEmpty()) {
+            s3UtilService.delete(pouch.getImageUrl());
+        }
+
+        // 3. S3에 이미지 업로드
+        String key = s3UtilService.upload(pouchImage, POUCH_DIRECTORY);
+
+        // 4. 파우치 테이블에 URL(또는 Key) 업데이트
+        pouch.updateImageUrl(key);
+
+        return imageUrlUtil.getCdnUrl(key); // 프론트에서 즉시 확인할 수 있게 CDN 주소 반환
+    }
 }

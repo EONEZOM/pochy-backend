@@ -2,6 +2,7 @@ package e_one_dot.backend.controller;
 
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.common.auth.CustomUserDetails;
+import e_one_dot.backend.domain.entity.Pouch;
 import e_one_dot.backend.dto.PouchRequestDTO;
 import e_one_dot.backend.dto.WappenRequestDTO;
 import e_one_dot.backend.dto.wishCosmetics.PouchResponseDTO;
@@ -15,12 +16,15 @@ import e_one_dot.backend.service.PouchService;
 import e_one_dot.backend.service.WappenCommandService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import static org.springframework.http.ResponseEntity.ok;
 
 @RestController
 @RequestMapping("/api/pouches")
@@ -46,11 +50,11 @@ public class PouchController {
 
     //파우치 상세 조회
     @GetMapping("/{pouchId}")
-    public ApiResponseDTO<PouchResponseDTO.PouchDetailDto> getPouchDetail(
+    public ApiResponseDTO<PouchResponse.PouchDetailDto> getPouchDetail(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long pouchId) {
 
-        PouchResponseDTO.PouchDetailDto response = pouchQueryService.getPouchDetail(pouchId, userDetails.getMember());
+        PouchResponse.PouchDetailDto response = pouchQueryService.getPouchDetail(pouchId, userDetails.getMember());
         return ApiResponseDTO.onSuccess(response);
     }
 
@@ -85,5 +89,16 @@ public class PouchController {
             @RequestPart(required = false) MultipartFile pouchImage,  //이미지도 저장해야되는지 모르겟음.. 피드나 공유할 때 필요하려나
             @RequestPart PouchRequest.UpdateDto request) {
         return ApiResponseDTO.onSuccess(pouchService.updatePouch(member, pouchId, pouchImage, request));
+    }
+
+    // 파우치 사진 저장
+    @PatchMapping(value = "/{pouchId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponseDTO<String> uploadPouchCompositeImage(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long pouchId,
+            @RequestPart("pouchImage") MultipartFile pouchImage) {
+
+        String uploadedUrl = pouchService.savePouchImage(userDetails.getMember(), pouchId, pouchImage);
+        return ApiResponseDTO.onSuccess(uploadedUrl);
     }
 }

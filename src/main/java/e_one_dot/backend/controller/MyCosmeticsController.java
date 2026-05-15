@@ -26,7 +26,7 @@ public class MyCosmeticsController {
     /**
      * [V2] 내 화장품 일괄 등록 (네이버 이미지 vs 직접 업로드 이미지 구분)
      */
-    @PostMapping(/*value = "/v2", */consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(/*value = "/v2", */consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "application/json; charset=UTF-8")
     public ApiResponseDTO<List<Long>> register(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestPart(value = "captureImages") List<MultipartFile> captureImages,
@@ -89,9 +89,6 @@ public class MyCosmeticsController {
         // 서비스 호출 (검색 조건들과 함께)
         Slice<MyCosmeticsResponseDTO> response = myCosmeticsService.searchMyCosmetics(
                 member, keyword, category, subCategory, lastId, size, sort);
-
-        // 서비스에서 해당 멤버의 화장품 DTO 리스트를 가져옴
-        // var responseList = myCosmeticsService.searchMyCosmetics(member);
 
         return ApiResponseDTO.onSuccess(response);
     }

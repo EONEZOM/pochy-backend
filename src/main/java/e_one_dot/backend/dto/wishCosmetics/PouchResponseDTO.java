@@ -29,6 +29,7 @@ public class PouchResponseDTO {
     @AllArgsConstructor
     public static class PouchDetailDto {
         private Long pouchId;
+        private List cosmetics;
         private String name;
         private List<PouchItemDetailDto> items;
     }

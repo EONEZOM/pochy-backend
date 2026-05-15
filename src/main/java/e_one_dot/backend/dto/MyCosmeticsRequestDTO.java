@@ -1,5 +1,6 @@
 package e_one_dot.backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,15 +30,25 @@ public class MyCosmeticsRequestDTO {
      * V2 등록용 DTO (리스트 구조)
      */
     public record CreateDetailDtoV2(
+            @JsonProperty("name")
             String name,
+            @JsonProperty("brand")
             String brand,
+            @JsonProperty("category")
             String category,
+            @JsonProperty("subCategory")
             String subCategory,
+            @JsonProperty("feature")
             String feature,
+            @JsonProperty("memo")
             String memo,
+            @JsonProperty("naverImageUrl")
             String naverImageUrl,     // 네이버에서 가져온 이미지 경로가 있을 경우
+            @JsonProperty("directImageIndex")
             Integer directImageIndex, // 직접 업로드한 이미지 리스트(MultipartFile)의 인덱스
+            @JsonProperty("captureImageIndex")
             Integer captureImageIndex,
+            @JsonProperty("type")
             String type               // "NAVER" 또는 "DIRECT" 구분용
     ) {
     }
