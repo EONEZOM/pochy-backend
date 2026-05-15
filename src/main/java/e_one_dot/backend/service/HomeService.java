@@ -5,6 +5,7 @@ import e_one_dot.backend.dto.home.HomeResponseDto;
 import e_one_dot.backend.repository.PouchRepository;
 import e_one_dot.backend.repository.MyCosmeticsRepository;
 import e_one_dot.backend.repository.WishCosmeticsRepository;
+import e_one_dot.backend.service.image.ImageUrlUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ public class HomeService {
     private final WishCosmeticsRepository wishCosmeticsRepository;
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final PouchRepository pouchRepository;
+    private final ImageUrlUtil imageUrlUtil;
 
     /**
      * 홈 화면 데이터 조회
@@ -26,7 +28,7 @@ public class HomeService {
         List<HomeResponseDto.Detail> myList = getMyList(member);      //마이 리스트
         List<HomeResponseDto.Detail> feedList = getFeedList(member);  //피드 조합 리스트
         return HomeResponseDto.GetHomeData.builder()
-                .profileUrl(member.getProfileImgUrl())
+                .profileUrl(imageUrlUtil.getCdnUrl(member.getProfileImgUrl()))
                 .nickname(member.getNickname())
                 .wishList(wishList)
                 .myList(myList)
@@ -39,7 +41,7 @@ public class HomeService {
         return pouchRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(feed -> HomeResponseDto.Detail.builder()
                         .id(feed.getId())
-                        .imageUrl(feed.getImageUrl())
+                        .imageUrl(imageUrlUtil.getCdnUrl(feed.getImageUrl()))
                         .build()
                 ).toList();
     }
@@ -49,7 +51,7 @@ public class HomeService {
         return myCosmeticsRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(myCosmetics -> HomeResponseDto.Detail.builder()
                         .id(myCosmetics.getId())
-                        .imageUrl(myCosmetics.getImgUrl())
+                        .imageUrl(imageUrlUtil.getCdnUrl(myCosmetics.getImgUrl()))
                         .build()
                 ).toList();
     }
@@ -59,7 +61,7 @@ public class HomeService {
         return wishCosmeticsRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(wishCosmetics -> HomeResponseDto.Detail.builder()
                         .id(wishCosmetics.getId())
-                        .imageUrl(wishCosmetics.getImgUrl())
+                        .imageUrl(imageUrlUtil.getCdnUrl(wishCosmetics.getImgUrl()))
                         .build()
                 ).toList();
     }
