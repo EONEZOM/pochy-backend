@@ -36,7 +36,7 @@ public class LoginController {
 
         // 탈퇴 여부 확인
         if (memberService.isWithdrawn(email)) {
-            return ApiResponseDTO.onFailure("탈퇴한 회원의 이메일입니다. 다른 이메일을 사용해주세요.");
+            throw new BusinessBaseException(ErrorCode.MEMBER_WITHDRAW);
         }
 
         // 메일 발송 및 성공 응답
