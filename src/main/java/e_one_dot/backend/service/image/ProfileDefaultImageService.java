@@ -21,6 +21,9 @@ public class ProfileDefaultImageService {
      */
     public String getRandomImage() {
         List<String> images =defaultImageRepository.findAllImageUrls();
+        if (images.isEmpty()) {
+            throw new BusinessBaseException(ErrorCode.PROFILE_DB_NOT_FOUND);
+        }
         //랜덤 뽑기
         int index = ThreadLocalRandom.current().nextInt(images.size());
         return images.get(index);
