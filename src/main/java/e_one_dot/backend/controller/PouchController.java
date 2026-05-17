@@ -36,16 +36,18 @@ public class PouchController {
 
     private final PouchService pouchService;
 
-    // 파우치에 화장품 등록
-    @PostMapping("/cosmetics")
-    public ApiResponseDTO<String> addCosmeticsToPouch(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody PouchRequest.CombinedAddDto request){
+    // 파우치 생성
+    @PostMapping
+    public ApiResponseDTO<String> createPouch(
+            @AuthUser Member member,
+            @RequestPart MultipartFile pouchImage,
+            @RequestPart PouchRequest.CombinedAddDto request){
         // 서비스 호출하여 데이터 저장
-        pouchCommandService.addCosmeticsToPouch(userDetails.getMember(), request.getCosmeticList());
-        wappenCommandService.addWappensToPouch(userDetails.getMember(), request.getWappenList());
-
-        return ApiResponseDTO.onSuccess("파우치에 아이템을 성공적으로 담았습니다.");
+        // 다음 3개 메서드 하나의 트랜잭션으로 합쳐야함 나중에 리팩토링하기..
+        Long pouchId = pouchService.createPouch(member, pouchImage, request);
+        pouchCommandService.addCosmeticsToPouch(member, request.getCosmeticList(), pouchId);
+        wappenCommandService.addWappensToPouch(member, request.getWappenList(), pouchId);
+        return ApiResponseDTO.onSuccess("파우치 생성 성공");
     }
 
     //파우치 상세 조회

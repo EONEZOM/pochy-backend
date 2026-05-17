@@ -26,9 +26,9 @@ public class WappenCommandService {
     private final WappenRepository wappenRepository;
     private final PouchRepository pouchRepository;
 
-    public List<WappenPouch> addWappensToPouch(Member member, WappenRequestDTO.AddWappenListDto request) {
+    public List<WappenPouch> addWappensToPouch(Member member, WappenRequestDTO.AddWappenListDto request, Long pouchId) {
         // 1. 파우치 존재 및 소유권 검증
-        Pouch pouch = pouchRepository.findById(request.getPouchId())
+        Pouch pouch = pouchRepository.findById(pouchId)
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
 
         if (!pouch.getMember().getMember_id().equals(member.getMember_id())) {
