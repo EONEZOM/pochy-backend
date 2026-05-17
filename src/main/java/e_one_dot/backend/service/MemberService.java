@@ -13,14 +13,20 @@ import e_one_dot.backend.dto.profile.ProfileResponse;
 import e_one_dot.backend.repository.MemberRepository;
 import e_one_dot.backend.service.image.ImageUrlUtil;
 import e_one_dot.backend.service.image.ProfileDefaultImageService;
+import e_one_dot.backend.service.oauth.NaverReissueClient;
+import e_one_dot.backend.service.oauth.NaverUnlinkClient;
 import e_one_dot.backend.service.s3.S3UtilService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Date;
+
+import static e_one_dot.backend.service.OAuthService.NAVER_REFRESH;
 
 @Service
 @RequiredArgsConstructor
@@ -34,8 +40,17 @@ public class MemberService {
     private final MemberTxService memberTxService;
     private final ProfileDefaultImageService defaultImageService;
     private final ImageUrlUtil imageUrlUtil;
+    private final NaverReissueClient naverReissueClient;
+    private final NaverUnlinkClient naverUnlinkClient;
 
     private static final String PROFILE_DIRECTORY = "profile_img";
+    private final RedisTemplate<String, String> redisStringTemplate;
+
+    @Value("${naver.oauth.client-id}")
+    private String clientId;
+
+    @Value("${naver.oauth.client-secret}")
+    private String clientSecret;
 
     @Transactional
     public MemberAuthResponse verifyAndRegister(String token) {
@@ -45,7 +60,7 @@ public class MemberService {
             token = token.substring(7).trim();
 
             // JWT에서 이메일 추출(유효성 검증 포함)
-            if(!jwtTokenProvider.validateToken(token)){  //Bearer랑 공백 제거해줘야 검증 가능
+            if (!jwtTokenProvider.validateToken(token)) {  //Bearer랑 공백 제거해줘야 검증 가능
                 throw new BusinessBaseException(ErrorCode.MEMBER_JWT_TOKEN_INVALID);
             }
         }
@@ -184,17 +199,23 @@ public class MemberService {
     }
 
     // 회원 탈퇴
-    @Transactional
     public void withdraw(Long memberId) {
-        long withdrawTime = new Date().getTime();
+        String email = memberTxService.withdrawTransaction(memberId);  //네이버 API 호출과 트랜잭션 분리
 
-        // 회원 존재 여부 확인
-        Member member = memberRepository.findById(memberId).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
-
-        // Redis에서 리프레시 토큰 삭제 (로그아웃 효과)
-        refreshTokenService.deleteRefreshToken(member.getEmail());
-
-        member.withdraw(withdrawTime);
+        //redis에 네이버 토큰 있으면 연동 해제, 없으면 그냥 냅두기(UX를 해치지 않기 위해)
+        String key = NAVER_REFRESH + email;
+        if (redisStringTemplate.hasKey(key)) {
+            String refreshToken;
+            String accessToken;
+            try {
+                refreshToken = redisStringTemplate.opsForValue().get(key);
+                accessToken = naverReissueClient.reissue("refresh_token", clientId, clientSecret, refreshToken).getAccessToken();
+                naverUnlinkClient.unlink(clientId, clientSecret, accessToken, "delete");  //네이버 로그인 연동 해제
+                redisStringTemplate.delete(key);  //토큰 삭제
+            } catch (Exception e) {
+                log.error("네이버 unlink 실패 - memberId: {}, email: {}", memberId, email, e);  //ux를 해치지 않기 위해 예외 안던짐
+            }
+        }
     }
 
     @Transactional(readOnly = true)

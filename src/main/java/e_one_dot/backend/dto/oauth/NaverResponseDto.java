@@ -48,4 +48,28 @@ public class NaverResponseDto {
         @JsonProperty("profile_image")
         private String profileImage;
     }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ReissueDto {
+        @JsonProperty("access_token")
+        private String accessToken;
+        @JsonProperty("token_type")
+        private String tokenType;
+        @JsonProperty("expires_in")
+        private String expiresIn;
+    }
+
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UnlinkDto {
+        @JsonProperty("access_token")
+        private String accessToken;
+        @JsonProperty("result")
+        private String result;
+    }
 }

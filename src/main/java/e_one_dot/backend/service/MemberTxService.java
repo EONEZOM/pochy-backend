@@ -9,10 +9,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
+
 @Service
 @RequiredArgsConstructor
 public class MemberTxService {
     private final MemberRepository memberRepository;
+    private final RefreshTokenService refreshTokenService;
 
     @Transactional
     public void setProfile(Member member, String newKey, ProfileRequest.UpdateProfileDto request) {
@@ -34,5 +37,20 @@ public class MemberTxService {
 
         findMember.setNickname(request.getNickname());
         findMember.setEmail(request.getEmail());
+    }
+
+    @Transactional
+    public String withdrawTransaction(Long memberId) {
+        long withdrawTime = new Date().getTime();
+
+        // 회원 존재 여부 확인
+        Member member = memberRepository.findById(memberId).orElseThrow(() -> new BusinessBaseException(ErrorCode.MEMBER_NOT_FOUND));
+        String email = member.getEmail();
+
+        // Redis에서 리프레시 토큰 삭제 (로그아웃 효과)
+        refreshTokenService.deleteRefreshToken(member.getEmail());
+
+        member.withdraw(withdrawTime);
+        return email;
     }
 }

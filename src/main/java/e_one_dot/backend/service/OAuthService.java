@@ -51,6 +51,8 @@ public class OAuthService {
     private String redirectUrl;
 
     private static final String NAVER_PREFIX = "naver:state:";
+    public static final String NAVER_REFRESH = "naver:refresh:";
+    private static final Long NAVER_REFRESH_DURATION = 30L;
 
     /**
      * 상태 코드 발급, 네이버 로그인 URL 발급
@@ -74,15 +76,15 @@ public class OAuthService {
         stateCodeValidation(state);
 
         //액세스 토큰 요청
-        String naverAccessToken = naverAuthClient.getAccessToken(
+        NaverResponseDto.Token token = naverAuthClient.getAccessToken(
                 clientId,
                 clientSecret,
                 grantType,
                 code,
-                state).getAccessToken();
+                state);
 
         //사용자 정보 요청
-        NaverResponseDto.UserInfo userInfo = naverUserInfoClient.getUserInfo("Bearer " + naverAccessToken);
+        NaverResponseDto.UserInfo userInfo = naverUserInfoClient.getUserInfo("Bearer " + token.getAccessToken());
         String email = userInfo.getResponse().getEmail();
         String nickname = userInfo.getResponse().getNickname();
         String profileImage = userInfo.getResponse().getProfileImage();
@@ -90,6 +92,9 @@ public class OAuthService {
         if (!"00".equals(userInfo.getResultCode())) {
             throw new BusinessBaseException(ErrorCode.OAUTH_NAVER_API_FAIL);
         }
+
+        //redis에 네이버 리프레시 토큰 저장
+        addNaverRefreshToken(email, token.getRefreshToken(), Duration.ofDays(NAVER_REFRESH_DURATION));
 
         //회원 중복 검사 -> 회원가입
         if (!memberRepository.existsByEmail(email)) {  //race condition -> email 유니크 제약
@@ -140,7 +145,7 @@ public class OAuthService {
     }
 
     //쿠키에 리프레시 토큰 저장
-    private static void addCookieRefreshToken(HttpServletResponse response, String token) {
+    private void addCookieRefreshToken(HttpServletResponse response, String token) {
         Cookie refreshCookie = new Cookie("REFRESH_TOKEN", token);
         refreshCookie.setHttpOnly(true);
         refreshCookie.setSecure(true);
@@ -148,5 +153,11 @@ public class OAuthService {
         refreshCookie.setMaxAge(60 * 60 * 24 * 30);  //30일
         refreshCookie.setAttribute("SameSite", "None");
         response.addCookie(refreshCookie);
+    }
+
+    //네이버 리프레시 토큰 저장
+    private void addNaverRefreshToken(String email, String refreshToken, Duration ttl) {
+        String key = NAVER_REFRESH + email;
+        redisTemplate.opsForValue().set(key, refreshToken, ttl);
     }
 }

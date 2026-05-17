@@ -49,6 +49,14 @@ spring:
           timeout: 5000
           writetimeout: 5000
 
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:  # 각 클라이언트마다 타임아웃 지정 가능
+            connectTimeout: 3000  # 서버 연결까지 기다리는 시간(3초)
+            readTimeout: 3000     # 응답 읽기 기다리는 시간(3초)
+
 logging:
   level:
     org.springframework.security: TRACE
