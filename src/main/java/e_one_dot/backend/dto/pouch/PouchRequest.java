@@ -53,6 +53,7 @@ public class PouchRequest {
 
     @Getter
     public static class CombinedAddDto {
+        String pouchName;
         private PouchRequestDTO.AddCosmeticListDto cosmeticList;
         private WappenRequestDTO.AddWappenListDto wappenList;
     }

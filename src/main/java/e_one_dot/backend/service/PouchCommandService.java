@@ -22,10 +22,10 @@ public class PouchCommandService {
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final PouchRepository pouchRepository;
 
-    public List<MyCosmeticsPouch> addCosmeticsToPouch(Member member, PouchRequestDTO.AddCosmeticListDto request) {
+    public List<MyCosmeticsPouch> addCosmeticsToPouch(Member member, PouchRequestDTO.AddCosmeticListDto request, Long pouchId) {
 
         // 1. 대상 파우치 조회 및 소유권 검증
-        Pouch pouch = pouchRepository.findById(request.getPouchId())
+        Pouch pouch = pouchRepository.findById(pouchId)
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
 
         validatePouchOwner(pouch, member);
