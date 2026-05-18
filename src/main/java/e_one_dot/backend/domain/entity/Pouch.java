@@ -46,7 +46,7 @@ public class Pouch extends BaseEntity {
     @OneToMany(mappedBy = "pouch", cascade = CascadeType.ALL, orphanRemoval = true)  //파우치 삭제되면 와펜 조합도 같이 삭제
     private List<WappenPouch> wappenPouches = new ArrayList<>();
 
-    public void update(PouchRequest.UpdateDto request, String imageUrl) {
+    public void update(PouchRequest.PouchUpdateDto request, String imageUrl) {
         this.name = request.getTheme();
         if (imageUrl != null) {
             this.imageUrl = imageUrl;

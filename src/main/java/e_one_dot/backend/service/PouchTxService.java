@@ -42,7 +42,7 @@ public class PouchTxService {
      * 파우치 수정 트랜잭션
      */
     @Transactional
-    public String updatePouch(Member member, Long pouchId, PouchRequest.UpdateDto request, String newImageUrl) {
+    public String updatePouch(Member member, Long pouchId, PouchRequest.PouchUpdateDto request, String newImageUrl) {
         Pouch pouch = pouchRepository.findByIdAndMember(pouchId, member)
                 .orElseThrow(() -> new BusinessBaseException(ErrorCode.POUCH_NOT_FOUND));
         // 새 이미지가 있을 때만 교체, 없으면 기존 유지

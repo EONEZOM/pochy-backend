@@ -1,5 +1,6 @@
 package e_one_dot.backend.dto.pouch;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -32,7 +33,7 @@ public class PouchResponse {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class UpdateDto {
+    public static class PouchUpdateDto {
         Long pouchId;
     }
 
