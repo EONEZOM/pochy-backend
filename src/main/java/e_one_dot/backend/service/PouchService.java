@@ -21,7 +21,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class PouchService {
-    private static final String POUCH_DIRECTORY = "pouch";
+    private static final String POUCH_DIRECTORY = "original/pouch";
     private final PouchRepository pouchRepository;
     private final ImageUrlUtil imageUrlUtil;
     private final S3UtilService s3UtilService;

@@ -41,7 +41,7 @@ public class HomeService {
         return pouchRepository.findTop6ByOrderByCreatedDateDesc().stream()
                 .map(feed -> HomeResponseDto.Detail.builder()
                         .id(feed.getId())
-                        .imageUrl(imageUrlUtil.getCdnUrl(feed.getImageUrl()))
+                        .imageUrl(imageUrlUtil.getThumbnailUrl(feed.getImageUrl()))
                         .build()
                 ).toList();
     }
@@ -51,7 +51,7 @@ public class HomeService {
         return myCosmeticsRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(myCosmetics -> HomeResponseDto.Detail.builder()
                         .id(myCosmetics.getId())
-                        .imageUrl(imageUrlUtil.getCdnUrl(myCosmetics.getImgUrl()))
+                        .imageUrl(imageUrlUtil.getThumbnailUrl(myCosmetics.getImgUrl()))
                         .build()
                 ).toList();
     }
@@ -61,7 +61,7 @@ public class HomeService {
         return wishCosmeticsRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(wishCosmetics -> HomeResponseDto.Detail.builder()
                         .id(wishCosmetics.getId())
-                        .imageUrl(imageUrlUtil.getCdnUrl(wishCosmetics.getImgUrl()))
+                        .imageUrl(imageUrlUtil.getThumbnailUrl(wishCosmetics.getImgUrl()))
                         .build()
                 ).toList();
     }
