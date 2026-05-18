@@ -18,7 +18,7 @@ import java.util.Optional;
 @Repository
 public interface PouchRepository extends JpaRepository<Pouch, Long>, PouchCustomRepository {
 
-    List<Pouch> findTop6ByMemberOrderByCreatedDateDesc(Member member);
+    List<Pouch> findTop6ByOrderByCreatedDateDesc();
 
     @Query(
             "select new e_one_dot.backend.dto.feed.FindFavoriteDto(p.id, m.nickname, p.name, p.imageUrl) " +
