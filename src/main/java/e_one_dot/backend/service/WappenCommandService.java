@@ -47,6 +47,8 @@ public class WappenCommandService {
                             .xPoint(itemDto.getXPoint())
                             .yPoint(itemDto.getYPoint())
                             .zIndex(itemDto.getZIndex() != null ? itemDto.getZIndex() : 0)
+                            .size(itemDto.getSize())
+                            .rotationAngle(itemDto.getRotationAngle())
                             .build();
                 })
                 .collect(Collectors.toList());

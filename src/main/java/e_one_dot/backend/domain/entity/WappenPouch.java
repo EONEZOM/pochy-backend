@@ -18,6 +18,8 @@ public class WappenPouch extends BaseEntity {
     private Double xPoint;
     private Double yPoint;
     private Integer zIndex;
+    private Double size;
+    private Double rotationAngle;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pouch_id", nullable = false)

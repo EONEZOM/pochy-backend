@@ -23,5 +23,7 @@ public class PouchRequestDTO {
         private Double xPoint;      // x좌표
         private Double yPoint;      // y좌표
         private Integer zIndex;     // 겹칠 때 순서
+        private Double size;
+        private Double rotationAngle;
     }
 }
