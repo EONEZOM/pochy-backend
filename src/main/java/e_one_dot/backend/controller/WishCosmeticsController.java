@@ -133,7 +133,7 @@ public class WishCosmeticsController {
             summary = "위시 화장품 수정",
             description = "특정 위시 화장품의 상세 정보를 수정합니다."
     )
-    @PatchMapping("/{wishCosmeticsId}")
+    @PatchMapping(value = "/{wishCosmeticsId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<WishCosmeticsResponse.UpdateDto> updateWishCosmetics(
             @AuthUser Member member,
             @PathVariable Long wishCosmeticsId,
