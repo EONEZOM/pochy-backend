@@ -29,9 +29,11 @@ public class PouchRequest {
     public static class CosmeticsDto {
         Long cosmeticId;
         String memo;
-        Double xPoint;
-        Double yPoint;
-        Integer zIndex;
+        Double xpoint;
+        Double ypoint;
+        Integer zindex;
+        Double size;
+        Double rotationAngle;
     }
 
     @Getter
@@ -40,9 +42,11 @@ public class PouchRequest {
     @AllArgsConstructor
     public static class WappenDto {
         Long wappenId;
-        Double xPoint;
-        Double yPoint;
-        Integer zIndex;
+        Double xpoint;
+        Double ypoint;
+        Integer zindex;
+        Double size;
+        Double rotationAngle;
     }
 
     @Getter
