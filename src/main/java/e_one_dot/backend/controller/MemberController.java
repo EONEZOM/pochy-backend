@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -70,7 +71,7 @@ public class MemberController {
     @Operation(
             summary = "마이 프로필 수정",
             description = "마이 프로필에서 프로필 사진, 닉네임, 이메일을 수정할 수 있습니다.")
-    @PatchMapping
+    @PatchMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<String> updateMyProfile(@AuthUser Member member,
                                                   @RequestPart(required = false) MultipartFile profileImage,
                                                   @RequestPart @Valid ProfileRequest.UpdateProfileDto request) {
