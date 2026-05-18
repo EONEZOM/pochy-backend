@@ -1,6 +1,26 @@
 # 🚀 POCHY
 > 내 손안에 온라인 파우치
 
+# ☁️ 팀원
+  <table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://github.com/Lee-Yeonjoo">
+        <img src="https://github.com/Lee-Yeonjoo.png" width="100%">
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://github.com/tjtjdfbf">
+        <img src="https://github.com/tjtjdfbf.png" width="100%">
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/Lee-Yeonjoo">이연주</a></td>
+    <td align="center"><a href="https://github.com/tjtjdfbf">서성률</a></td>
+  </tr>
+</table>
+
 ## 📌 서비스 개요
 * **타겟**: 사려고 하는 화장품을 한 눈에 보고 싶은 사람
 * **핵심 가치**: 
