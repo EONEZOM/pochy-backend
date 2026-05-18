@@ -7,6 +7,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Getter
 @Builder
@@ -43,13 +46,13 @@ public class MyCosmetics extends BaseEntity {
     @JoinColumn(name = "member_id")
     private Member member;
 
-    public void updateMyCosmetics(MyCosmeticsRequestDTO request, String imgUrl, String captureUrl) {
-        this.name = request.getName();
-        this.brand = request.getBrand();
-        this.category = request.getCategory();
-        this.subCategory = request.getSubCategory();
-        this.feature = request.getFeature();
-        this.memo = request.getMemo();
+    public void updateMyCosmetics(MyCosmeticsRequestDTO.UpdateDto request, String imgUrl, String captureUrl) {
+        this.name = request.name();
+        this.brand = request.brand();
+        this.category = request.category();
+        this.subCategory = request.subCategory();
+        this.feature = request.feature();
+        this.memo = request.memo();
 
         // 이미지는 새로운 파일이 들어왔을 때만 교체하도록 방어 로직을 넣는 것이 좋습니다.
         if (imgUrl != null && !imgUrl.isEmpty()) {
@@ -59,5 +62,9 @@ public class MyCosmetics extends BaseEntity {
             this.captureUrl = captureUrl;
         }
     }
+
+    @Builder.Default
+    @OneToMany(mappedBy = "myCosmetics", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MyCosmeticsPouch> myCosmeticsPouches = new ArrayList<>();
 
 }
