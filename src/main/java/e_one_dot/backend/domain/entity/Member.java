@@ -51,7 +51,7 @@ public class Member extends BaseEntity{
     public void withdraw(long withDrawDate) {
         this.isActive = false;
         this.nickname = "탈퇴한 회원-"+withDrawDate;
-        this.email += "--"+withDrawDate;
+        this.email += "-"+withDrawDate;
 
         if (this.socialId != null) {
             this.socialId += withDrawDate;

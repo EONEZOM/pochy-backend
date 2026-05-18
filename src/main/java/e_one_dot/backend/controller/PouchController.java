@@ -36,8 +36,8 @@ public class PouchController {
 
     private final PouchService pouchService;
 
-    // 파우치에 화장품 등록
-    @PostMapping("/cosmetics")
+    // 파우치 등록
+    @PostMapping
     public ApiResponseDTO<String> addCosmeticsToPouch(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody PouchRequest.CombinedAddDto request){
@@ -92,7 +92,7 @@ public class PouchController {
     }
 
     // 파우치 사진 저장
-    @PatchMapping(value = "/{pouchId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    /*@PatchMapping(value = "/{pouchId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<String> uploadPouchCompositeImage(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long pouchId,
@@ -100,5 +100,5 @@ public class PouchController {
 
         String uploadedUrl = pouchService.savePouchImage(userDetails.getMember(), pouchId, pouchImage);
         return ApiResponseDTO.onSuccess(uploadedUrl);
-    }
+    }*/
 }
