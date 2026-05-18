@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -67,7 +68,7 @@ public class WishCosmeticsController {
             summary = "위시 화장품 직접 등록",
             description = "위시 화장품을 직접 등록합니다."
     )
-    @PostMapping("/direct")
+    @PostMapping(value = "/direct", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<WishCosmeticsResponse.CreateDetailDto> createWishCosmeticsDirect(
             @AuthUser Member member,
             @Parameter(description = "사용자가 직접 등록한 이미지 파일이 존재한다면 여기에 담아주세요")
