@@ -54,6 +54,8 @@ public class PouchQueryService {
                         .xPoint(item.getXPoint())
                         .yPoint(item.getYPoint())
                         .zIndex(item.getZIndex())
+                        .size(item.getSize())
+                        .rotationAngle(item.getRotationAngle())
                         .myCosmeticId(item.getMyCosmetics() != null ? item.getMyCosmetics().getMember().getMember_id() : null)
                         .build())
                 .collect(Collectors.toList());
@@ -67,6 +69,8 @@ public class PouchQueryService {
                         .xPoint(wp.getXPoint()) // WappenPouch에 저장된 좌표값
                         .yPoint(wp.getYPoint())
                         .zIndex(wp.getZIndex())
+                        .size(wp.getSize())
+                        .rotationAngle(wp.getRotationAngle())
                         .build())
                 .collect(Collectors.toList());
 

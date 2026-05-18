@@ -67,7 +67,8 @@ public class PouchTxService {
                             .orElseThrow(() -> new BusinessBaseException(ErrorCode.WAPPEN_NOT_FOUND));
                     return WappenPouch.builder()
                             .wappen(wappen).pouch(pouch)
-                            .xPoint(dto.getXPoint()).yPoint(dto.getYPoint()).zIndex(dto.getZIndex())
+                            .xPoint(dto.getXpoint()).yPoint(dto.getYpoint()).zIndex(dto.getZindex())
+                            .size(dto.getSize()).rotationAngle(dto.getRotationAngle())
                             .build();
                 }).toList();
         wappenPouchRepository.saveAll(wappenPouches);
@@ -85,7 +86,8 @@ public class PouchTxService {
                             .orElseThrow(() -> new BusinessBaseException(ErrorCode.MY_COSMETIC_NOT_FOUND));
                     return MyCosmeticsPouch.builder()
                             .pouch(pouch).myCosmetics(myCosmetics).content(dto.getMemo())
-                            .xPoint(dto.getXPoint()).yPoint(dto.getYPoint()).zIndex(dto.getZIndex())
+                            .xPoint(dto.getXpoint()).yPoint(dto.getYpoint()).zIndex(dto.getZindex())
+                            .size(dto.getSize()).rotationAngle(dto.getRotationAngle())
                             .build();
                 }).toList();
         myCosmeticsPouchRepository.saveAll(myCosmeticsPouches);

@@ -70,6 +70,8 @@ public class PouchResponse {
         private Double xPoint;
         private Double yPoint;
         private Integer zIndex;
+        private Double size;
+        private Double rotationAngle;
         private Long myCosmeticId;
     }
 
@@ -83,5 +85,7 @@ public class PouchResponse {
         private Double xPoint;
         private Double yPoint;
         private Integer zIndex;
+        private Double size;
+        private Double rotationAngle;
     }
 }
