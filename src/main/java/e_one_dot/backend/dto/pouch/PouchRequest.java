@@ -29,11 +29,8 @@ public class PouchRequest {
     public static class CosmeticsDto {
         Long cosmeticId;
         String memo;
-        @JsonProperty("xPoint")
         Double xPoint;
-        @JsonProperty("yPoint")
         Double yPoint;
-        @JsonProperty("zIndex")
         Integer zIndex;
     }
 
@@ -43,11 +40,8 @@ public class PouchRequest {
     @AllArgsConstructor
     public static class WappenDto {
         Long wappenId;
-        @JsonProperty("xPoint")
         Double xPoint;
-        @JsonProperty("yPoint")
         Double yPoint;
-        @JsonProperty("zIndex")
         Integer zIndex;
     }
 
