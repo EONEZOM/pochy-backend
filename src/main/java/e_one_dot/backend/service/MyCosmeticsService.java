@@ -28,7 +28,7 @@ import java.util.stream.IntStream;
 public class MyCosmeticsService {
 
     private static final String CAPTURE_DIRECTORY = "my_cosmetics_capture";
-    private static final String PRODUCT_DIRECTORY = "my_product_img"; // 직접 업로드용 폴더
+    private static final String PRODUCT_DIRECTORY = "original/my_product_img"; // 직접 업로드용 폴더
 
     private final MyCosmeticsRepository myCosmeticsRepository;
     private final S3UtilService s3UtilService;

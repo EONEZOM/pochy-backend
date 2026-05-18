@@ -26,7 +26,7 @@ public class HomeService {
 
         List<HomeResponseDto.Detail> wishList = getWishList(member);  //위시 리스트
         List<HomeResponseDto.Detail> myList = getMyList(member);      //마이 리스트
-        List<HomeResponseDto.Detail> feedList = getFeedList(member);  //피드 조합 리스트
+        List<HomeResponseDto.Detail> feedList = getFeedList();  //피드 조합 리스트
         return HomeResponseDto.GetHomeData.builder()
                 .profileUrl(imageUrlUtil.getCdnUrl(member.getProfileImgUrl()))
                 .nickname(member.getNickname())
@@ -37,11 +37,11 @@ public class HomeService {
     }
 
     //피드 조회
-    private List<HomeResponseDto.Detail> getFeedList(Member member) {
-        return pouchRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
+    private List<HomeResponseDto.Detail> getFeedList() {
+        return pouchRepository.findTop6ByOrderByCreatedDateDesc().stream()
                 .map(feed -> HomeResponseDto.Detail.builder()
                         .id(feed.getId())
-                        .imageUrl(imageUrlUtil.getCdnUrl(feed.getImageUrl()))
+                        .imageUrl(imageUrlUtil.getThumbnailUrl(feed.getImageUrl()))
                         .build()
                 ).toList();
     }
@@ -51,7 +51,7 @@ public class HomeService {
         return myCosmeticsRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(myCosmetics -> HomeResponseDto.Detail.builder()
                         .id(myCosmetics.getId())
-                        .imageUrl(imageUrlUtil.getCdnUrl(myCosmetics.getImgUrl()))
+                        .imageUrl(imageUrlUtil.getThumbnailUrl(myCosmetics.getImgUrl()))
                         .build()
                 ).toList();
     }
@@ -61,7 +61,7 @@ public class HomeService {
         return wishCosmeticsRepository.findTop6ByMemberOrderByCreatedDateDesc(member).stream()
                 .map(wishCosmetics -> HomeResponseDto.Detail.builder()
                         .id(wishCosmetics.getId())
-                        .imageUrl(imageUrlUtil.getCdnUrl(wishCosmetics.getImgUrl()))
+                        .imageUrl(imageUrlUtil.getThumbnailUrl(wishCosmetics.getImgUrl()))
                         .build()
                 ).toList();
     }
