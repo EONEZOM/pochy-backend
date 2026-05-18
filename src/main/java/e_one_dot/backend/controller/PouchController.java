@@ -15,6 +15,7 @@ import e_one_dot.backend.dto.pouch.PouchResponse;
 import e_one_dot.backend.service.PouchService;
 import e_one_dot.backend.service.WappenCommandService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import static org.springframework.http.ResponseEntity.ok;
 
+@Tag(name = "Pouch", description = "파우치 API")
 @RestController
 @RequestMapping("/api/pouches")
 @RequiredArgsConstructor
@@ -38,6 +40,10 @@ public class PouchController {
 
     // 파우치 생성
     @PostMapping
+    @Operation(
+            summary = "파우치 생성",
+            description = "파우치와 파우치에 넣을 내 화장품과 와펜을 조합해 생성합니다."
+    )
     public ApiResponseDTO<String> createPouch(
             @AuthUser Member member,
             @RequestPart MultipartFile pouchImage,
@@ -51,12 +57,30 @@ public class PouchController {
     }
 
     //파우치 상세 조회
+    @Operation(
+            summary = "파우치 상세 조회",
+            description = "파우치를 상세 조회합니다."
+    )
     @GetMapping("/{pouchId}")
     public ApiResponseDTO<PouchResponse.PouchDetailDto> getPouchDetail(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long pouchId) {
 
         PouchResponse.PouchDetailDto response = pouchQueryService.getPouchDetail(pouchId, userDetails.getMember());
+        return ApiResponseDTO.onSuccess(response);
+    }
+
+    /**
+     * 파우치 공유 화면인데 상세 조회랑 똑같음(근데 비회원도 접근 가능)
+     */
+    @Operation(
+            summary = "공유한 파우치 조회",
+            description = "공유한 파우치를 조회합니다. 파우치 상세 조회 데이터와 동일하나 로그인 없이 조회 가능합니다."
+    )
+    @GetMapping("/{pouchId}/share")
+    public ApiResponseDTO<PouchResponse.PouchDetailDto> getSharePouchDetail(
+            @PathVariable Long pouchId) {
+        PouchResponse.PouchDetailDto response = pouchQueryService.getSharePouchDetail(pouchId);
         return ApiResponseDTO.onSuccess(response);
     }
 

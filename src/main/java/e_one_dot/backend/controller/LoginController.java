@@ -10,6 +10,7 @@ import e_one_dot.backend.dto.TokenDto;
 import e_one_dot.backend.service.MagicLinkService;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.RefreshTokenService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Login", description = "로그인 관련 API")
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor

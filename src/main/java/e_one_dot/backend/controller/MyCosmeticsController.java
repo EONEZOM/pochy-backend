@@ -8,6 +8,7 @@ import e_one_dot.backend.dto.MyCosmeticsResponseDTO;
 import e_one_dot.backend.service.MagicLinkService;
 import e_one_dot.backend.service.MemberService;
 import e_one_dot.backend.service.MyCosmeticsService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Slice;
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+@Tag(name = "MyCosmetics", description = "마이 화장품 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/my-cosmetics")
