@@ -27,13 +27,14 @@
 
 ## 🛠 기술 스택 (Tech Stack)
 * **Language**: Java 17
-* **Framework**: Spring Boot 3.x
+* **Framework**: Spring Boot 3.5.13
 * **Database**: MariaDB, Redis
 * **Infrastructure**: AWS (EC2, S3), Docker
 * **Tools**: Spring Security, JWT, Swagger, QueryDSL
 
 ## 🏗 시스템 아키텍처
-[여기에 시스템 구성도 이미지를 넣으면 아주 좋습니다]
+<img width="1661" height="1087" alt="image" src="https://github.com/user-attachments/assets/192d5f88-6cb3-4c30-9540-4910a126abf1" />
+
 
 ## 🌟 주요 기능 (Key Features)
 * **회원 관리**: JWT 기반 소셜 로그인 및 프로필 수정
