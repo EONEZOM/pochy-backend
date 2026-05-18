@@ -21,11 +21,6 @@ public class ApiResponseDTO<T> {
         return new ApiResponseDTO<>(true, "COMMON200", "성공", result);
     }
 
-    // 요청 실패 응답
-    public static <T> ApiResponseDTO<T> onFailure(T result) {
-        return new ApiResponseDTO<>(false, "COMMON400", "실패", result);
-    }
-
     //요청 성공 응답 - 확장
     public static <T> ApiResponseDTO<T> onSuccess(String code, String message, T result) {
         return new ApiResponseDTO<>(true, code, message, result);

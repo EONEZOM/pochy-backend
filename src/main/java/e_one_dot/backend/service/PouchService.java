@@ -28,6 +28,26 @@ public class PouchService {
     private final PouchTxService pouchTxService;
 
     /**
+     * 파우치 생성
+     */
+    public Long createPouch(Member member, MultipartFile pouchImage, PouchRequest.CombinedAddDto request) {
+        //S3 업로드
+        String pouchImageKey = null;
+        if (pouchImage != null) {
+            pouchImageKey = s3UtilService.upload(pouchImage, POUCH_DIRECTORY);
+        }
+
+        try {
+            return pouchTxService.savePouch(member, request.getPouchName(), pouchImageKey);
+        } catch (Exception e) {
+            if (pouchImageKey != null) {
+                s3UtilService.delete(pouchImageKey); // 롤백 시 S3 파일 삭제
+            }
+            throw e;
+        }
+    }
+
+    /**
      * 파우치 목록 조회
      */
     @Transactional(readOnly = true)

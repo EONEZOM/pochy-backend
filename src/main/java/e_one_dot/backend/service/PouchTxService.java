@@ -23,7 +23,24 @@ public class PouchTxService {
     private final MyCosmeticsPouchRepository myCosmeticsPouchRepository;
     private final MyCosmeticsRepository myCosmeticsRepository;
 
+    /**
+     * 파우치 생성 트랜잭션
+     */
+    @Transactional
+    public Long savePouch(Member member, String pouchName, String pouchImageKey) {
+        Pouch pouch = Pouch.builder()
+                .feedPouch(null)  //피드 개발할 때 다시 추가해야함
+                .name(pouchName)
+                .member(member)
+                .imageUrl(pouchImageKey)
+                .visibility(true)  //이거 동의 받는거 왜 없어졌지
+                .build();
+        return pouchRepository.save(pouch).getId();
+    }
 
+    /**
+     * 파우치 수정 트랜잭션
+     */
     @Transactional
     public String updatePouch(Member member, Long pouchId, PouchRequest.UpdateDto request, String newImageUrl) {
         Pouch pouch = pouchRepository.findByIdAndMember(pouchId, member)

@@ -2,10 +2,6 @@ package e_one_dot.backend.controller;
 
 import e_one_dot.backend.apiPayload.response.ApiResponseDTO;
 import e_one_dot.backend.common.auth.CustomUserDetails;
-import e_one_dot.backend.domain.entity.Pouch;
-import e_one_dot.backend.dto.PouchRequestDTO;
-import e_one_dot.backend.dto.WappenRequestDTO;
-import e_one_dot.backend.dto.wishCosmetics.PouchResponseDTO;
 import e_one_dot.backend.service.PouchCommandService;
 import e_one_dot.backend.service.PouchQueryService;
 import e_one_dot.backend.common.auth.AuthUser;
@@ -16,16 +12,12 @@ import e_one_dot.backend.service.PouchService;
 import e_one_dot.backend.service.WappenCommandService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import static org.springframework.http.ResponseEntity.ok;
-
 @RestController
 @RequestMapping("/api/pouches")
 @RequiredArgsConstructor
@@ -36,16 +28,18 @@ public class PouchController {
 
     private final PouchService pouchService;
 
-    // 파우치 등록
+    // 파우치 생성
     @PostMapping
-    public ApiResponseDTO<String> addCosmeticsToPouch(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody PouchRequest.CombinedAddDto request){
+    public ApiResponseDTO<String> createPouch(
+            @AuthUser Member member,
+            @RequestPart MultipartFile pouchImage,
+            @RequestPart PouchRequest.CombinedAddDto request){
         // 서비스 호출하여 데이터 저장
-        pouchCommandService.addCosmeticsToPouch(userDetails.getMember(), request.getCosmeticList());
-        wappenCommandService.addWappensToPouch(userDetails.getMember(), request.getWappenList());
-
-        return ApiResponseDTO.onSuccess("파우치에 아이템을 성공적으로 담았습니다.");
+        // 다음 3개 메서드 하나의 트랜잭션으로 합쳐야함 나중에 리팩토링하기..
+        Long pouchId = pouchService.createPouch(member, pouchImage, request);
+        pouchCommandService.addCosmeticsToPouch(member, request.getCosmeticList(), pouchId);
+        wappenCommandService.addWappensToPouch(member, request.getWappenList(), pouchId);
+        return ApiResponseDTO.onSuccess("파우치 생성 성공");
     }
 
     //파우치 상세 조회
