@@ -70,7 +70,7 @@ public class PouchService {
     /**
      * 파우치 수정
      */
-    public PouchResponse.UpdateDto updatePouch(Member member, Long pouchId, MultipartFile pouchImage, PouchRequest.UpdateDto request) {
+    public PouchResponse.PouchUpdateDto updatePouch(Member member, Long pouchId, MultipartFile pouchImage, PouchRequest.PouchUpdateDto request) {
         //파우치 이미지 있다면 업로드
         String updatedUrl = null;
         if (pouchImage != null) {
@@ -91,7 +91,7 @@ public class PouchService {
         if (oldUrl != null && !oldUrl.isBlank()) {
             s3UtilService.delete(oldUrl);
         }
-        return PouchResponse.UpdateDto.builder()
+        return PouchResponse.PouchUpdateDto.builder()
                 .pouchId(pouchId)
                 .build();
     }

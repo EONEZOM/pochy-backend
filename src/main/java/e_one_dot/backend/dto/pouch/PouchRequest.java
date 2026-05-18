@@ -16,7 +16,7 @@ public class PouchRequest {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class UpdateDto {
+    public static class PouchUpdateDto {
         String theme;
         List<CosmeticsDto> cosmeticList;
         List<WappenDto> wappenList;
