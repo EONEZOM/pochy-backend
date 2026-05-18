@@ -23,4 +23,21 @@ public class ImageUrlUtil {
         }
         return key;
     }
+
+    //썸네일용 url 생성
+    public String getThumbnailUrl(String key) {
+        if (key == null) {
+            return key;
+        }
+        //확장자 webp로 변환
+        String webpKey = "";
+        System.out.println(key);
+        if (key.startsWith("original/")) {
+            key = key.replace("original", "thumbnail");
+            int dotIndex = key.lastIndexOf('.');
+            webpKey = (dotIndex != -1 ? key.substring(0, dotIndex) : key) + ".webp";
+            System.out.println(webpKey);
+        }
+        return "https://" + domain + "/" + webpKey;
+    }
 }

@@ -31,6 +31,7 @@ public class WishCosmeticsService {
     //s3 버킷 폴더
     private static final String CAPTURE_DIRECTORY = "wish_capture_img";
     private static final String PRODUCT_DIRECTORY = "wish_product_img";
+    private static final String ORIGINAL_DIRECTORY = "original";
 
     private final S3UtilService s3UtilService;
     private final WishCosmeticsTxService wishCosmeticsTxService;
@@ -119,7 +120,7 @@ public class WishCosmeticsService {
         String imageUrl = request.getNaverImageUrl();
         //이미지 업로드, url 반환
         if (file != null && !file.isEmpty()) {
-            imageUrl = s3UtilService.upload(file, PRODUCT_DIRECTORY);
+            imageUrl = s3UtilService.upload(file, ORIGINAL_DIRECTORY + "/" + PRODUCT_DIRECTORY);
         }
 
         //DB에 wishCosmetics 리스트를 모두 저장 -> 트랜잭션 분리
@@ -151,7 +152,7 @@ public class WishCosmeticsService {
             String productImageUrl = wishCosmetics.getImgUrl();
             String captureImageUrl = wishCosmetics.getCaptureUrl();
             if (productImageUrl != null && !productImageUrl.isEmpty() ) {
-                productImageUrl = productImageUrl.startsWith("wish_product_img/")? imageUrlUtil.getCdnUrl(productImageUrl) : productImageUrl;
+                productImageUrl = productImageUrl.startsWith("original/")? imageUrlUtil.getThumbnailUrl(productImageUrl) : productImageUrl;
             }
             if (captureImageUrl != null && !captureImageUrl.isEmpty() ) {
                 captureImageUrl = captureImageUrl.startsWith("wish_capture_img/")? imageUrlUtil.getCdnUrl(captureImageUrl) : captureImageUrl;
@@ -205,7 +206,7 @@ public class WishCosmeticsService {
         //상품 이미지 업로드, url 반환
         String imageUrl = request.getNaverImageUrl();
         if (productDirectImage != null && !productDirectImage.isEmpty()) {
-            imageUrl = s3UtilService.upload(productDirectImage, PRODUCT_DIRECTORY);
+            imageUrl = s3UtilService.upload(productDirectImage, ORIGINAL_DIRECTORY + "/" + PRODUCT_DIRECTORY);
         }
 
         //캡처 사진 업로드, url 반환
@@ -274,7 +275,7 @@ public class WishCosmeticsService {
         //첨부 사진이 존재하면 s3 업로드 후 url 추출
         if (directImages != null && !directImages.isEmpty()) {
             directImageUrls = directImages.stream().map(img ->
-                    s3UtilService.upload(img, PRODUCT_DIRECTORY)
+                    s3UtilService.upload(img, ORIGINAL_DIRECTORY + "/" + PRODUCT_DIRECTORY)
             ).toList();
         } else {
             directImageUrls = new ArrayList<>();
