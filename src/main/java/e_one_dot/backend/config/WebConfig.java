@@ -2,6 +2,10 @@ package e_one_dot.backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.json.AbstractJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -12,6 +16,21 @@ import java.util.List;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
+    private final MappingJackson2HttpMessageConverter jacksonMessageConverter;
+
+    public WebConfig(MappingJackson2HttpMessageConverter jacksonMessageConverter) {
+        this.jacksonMessageConverter = jacksonMessageConverter;
+    }
+
+    @Override
+    public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
+        // application/octet-stream 직렬화 지원을 위해 추가
+        converters.add(new AbstractJackson2HttpMessageConverter(
+                jacksonMessageConverter.getObjectMapper(),
+                new MediaType("application", "octet-stream")) {});
+    }
+
+
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
