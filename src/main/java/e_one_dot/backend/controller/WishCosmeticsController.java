@@ -49,7 +49,7 @@ public class WishCosmeticsController {
     @Operation(
             summary = "위시 화장품 스캔 등록 - 수정한 버전",
             description = "스캔한 여러 개의 위시 화장품과 캡처 이미지를 저장합니다. 이미지 하나에 여러 화장품 스캔 등록과 상품 사진 직접 등록이 가능한 버전입니다.")
-    @PostMapping("/v2")
+    @PostMapping(value = "/v2", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponseDTO<List<WishCosmeticsResponse.CreateDetailDto>> createWishCosmeticsV2(
             @AuthUser Member member,
             @Parameter(description = "캡처 이미지 파일 리스트")
