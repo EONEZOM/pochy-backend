@@ -227,26 +227,6 @@ public class MyCosmeticsService {
                 }
         );
 
-        /*
-        // Repository에서 특정 멤버의 데이터를 최신순으로 가져옴
-        List<MyCosmetics> entities = myCosmeticsRepository.findByMemberOrderByCreatedDateDesc(member);
-
-        // 엔티티 리스트를 DTO 리스트로 변환하여 반환
-        return entities.stream()
-                .map(entity -> MyCosmeticsResponseDTO.builder()
-                        .id(entity.getId())
-                        .name(entity.getName())
-                        .brand(entity.getBrand())
-                        .category(entity.getCategory())
-                        .subCategory(entity.getSubCategory())
-                        *//*.price(entity.getPrice())*//*
-                        .feature(entity.getFeature())
-                        .memo(entity.getMemo())
-                        .imgUrl(entity.getImgUrl())
-                        .captureUrl(entity.getCaptureUrl())
-                        .createdAt(entity.getCreatedDate()) // 엔티티의 생성일
-                        .build())
-                .toList();*/
     }
 
     public MyCosmeticsResponseDTO getCosmeticDetail(Long id, Member member) {
@@ -277,7 +257,71 @@ public class MyCosmeticsService {
                 .build();
     }
 
-    /*public Slice<MyCosmeticsResponseDTO> searchMyCosmetics(Member member, Pageable pageable) {
+    /**
+    * 내 화장품 수정
+    * */
+    @Transactional
+    public Long updateMyCosmetic(Member member, Long id, MultipartFile directImage, MultipartFile captureImage,
+                                 MyCosmeticsRequestDTO.UpdateDto req) {
+        // 1. 기존 데이터 조회 및 본인 확인
+        MyCosmetics cosmetic = myCosmeticsRepository.findByIdAndMember(id, member)
+                .orElseThrow(() -> new BusinessBaseException(ErrorCode.NOT_FOUND));
 
-    }*/
+        // 2. 제품 이미지(imgUrl) 결정 로직
+        String finalImgUrl = cosmetic.getImgUrl();
+
+        if (req.naverImageUrl() != null && !req.naverImageUrl().isEmpty()) {
+            // [네이버 이미지로 변경 시] 기존 S3 파일이 있었다면 삭제 후 교체
+            deleteS3FileIfExist(cosmetic.getImgUrl(), PRODUCT_DIRECTORY);
+            finalImgUrl = req.naverImageUrl();
+        } else if (req.directImageIndex() != null && directImage != null) {
+            // [새로운 직접 업로드 이미지로 변경 시] 기존 S3 파일 삭제 후 새 파일 업로드
+            deleteS3FileIfExist(cosmetic.getImgUrl(), PRODUCT_DIRECTORY);
+            finalImgUrl = s3UtilService.upload(directImage, PRODUCT_DIRECTORY);
+        }
+
+        // 3. 캡처 이미지 처리
+        String finalCaptureUrl = cosmetic.getCaptureUrl();
+
+        if (req.captureImageIndex() != null && captureImage != null) {
+            // [새로운 캡처 이미지 업로드 시] 기존 파일 삭제 후 업로드
+            deleteS3FileIfExist(cosmetic.getCaptureUrl(), CAPTURE_DIRECTORY);
+            finalCaptureUrl = s3UtilService.upload(captureImage, CAPTURE_DIRECTORY);
+        }
+
+        // 4. 정보 업데이트
+        cosmetic.updateMyCosmetics(req, finalImgUrl, finalCaptureUrl);
+
+        return cosmetic.getId();
+    }
+    /**
+     * S3 파일 삭제 헬퍼 (중복 코드 방지)
+     */
+    private void deleteS3FileIfExist(String url, String directory) {
+        if (url != null && url.startsWith(directory)) {
+            s3UtilService.delete(url);
+        }
+    }
+
+    /**
+     * 내 화장품 다중 삭제
+     */
+    @Transactional
+    public void deleteMyCosmetics(Member member, MyCosmeticsRequestDTO.DeleteDto request) {
+        // 1. 삭제 대상 조회 (S3 파일 삭제를 위해 이미지 경로가 필요하다면 조회해야 함)
+        List<MyCosmetics> targets = myCosmeticsRepository.findAllByMemberAndIdIn(member, request.ids());
+
+        if (targets.size() != request.ids().size()) {
+            throw new BusinessBaseException(ErrorCode.BAD_REQUEST);
+        }
+
+        // 2. S3 파일 삭제 (선택 사항: 용량 관리를 위해 권장)
+        targets.forEach(c -> {
+            deleteS3FileIfExist(c.getImgUrl(), PRODUCT_DIRECTORY);
+            deleteS3FileIfExist(c.getCaptureUrl(), CAPTURE_DIRECTORY);
+        });
+
+        // 3. DB 삭제
+        myCosmeticsRepository.deleteAllById(request.ids());
+    }
 }

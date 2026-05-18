@@ -106,4 +106,39 @@ public class MyCosmeticsController {
         return ApiResponseDTO.onSuccess(response) ;
 
     }
+
+    /**
+     * 내 화장품 수정 API
+     */
+    @PatchMapping(value = "/{cosmeticId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponseDTO<Long> updateMyCosmetic(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable("cosmeticId") Long id,
+            @RequestPart(value = "directImage", required = false) MultipartFile directImage,
+            @RequestPart(value = "captureImage", required = false) MultipartFile captureImage,
+            @RequestPart(value = "request") MyCosmeticsRequestDTO.UpdateDto request) {
+
+        Member member = memberService.findByEmail(userDetails.getUsername());
+
+        // 서비스 호출 (단일 수정이므로 단일 파일로 전달)
+        Long updatedId = myCosmeticsService.updateMyCosmetic(
+                member, id, directImage, captureImage, request);
+
+        return ApiResponseDTO.onSuccess(updatedId);
+    }
+
+    /**
+     * 내 화장품 다중 삭제 API
+     */
+    @DeleteMapping
+    public ApiResponseDTO<String> deleteMyCosmetics(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestBody MyCosmeticsRequestDTO.DeleteDto request) {
+
+        Member member = memberService.findByEmail(userDetails.getUsername());
+
+        myCosmeticsService.deleteMyCosmetics(member, request);
+
+        return ApiResponseDTO.onSuccess("성공적으로 삭제되었습니다.");
+    }
 }
