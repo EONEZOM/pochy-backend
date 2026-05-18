@@ -1,0 +1,29 @@
+# 🚀 POCHY
+> 내 손안에 온라인 파우치
+
+## 📌 서비스 개요
+* **타겟**: 사려고 하는 화장품을 한 눈에 보고 싶은 사람
+* **핵심 가치**: 
+
+## 🛠 기술 스택 (Tech Stack)
+* **Language**: Java 17
+* **Framework**: Spring Boot 3.x
+* **Database**: MariaDB, Redis
+* **Infrastructure**: AWS (EC2, S3), Docker
+* **Tools**: Spring Security, JWT, Swagger, QueryDSL
+
+## 🏗 시스템 아키텍처
+[여기에 시스템 구성도 이미지를 넣으면 아주 좋습니다]
+
+## 🌟 주요 기능 (Key Features)
+* **회원 관리**: JWT 기반 소셜 로그인 및 프로필 수정
+* **위시리스트**: 상품 스캔 및 직접 등록 (Multipart/form-data 기반 이미지 업로드)
+* **검색 및 필터링**: QueryDSL을 활용한 다조건 검색 (무한 스크롤 방식)
+
+## 💡 주요 구현 및 트러블슈팅
+> 프로젝트 중 가장 고민했던 부분이나 에러를 해결한 과정을 적으세요.
+* **멀티파트 요청 처리**: Swagger 및 프론트엔드 통신 시 `application/octet-stream` 에러를 `WebMvcConfigurer` 설정을 통해 해결.
+* **성능 최적화**: 커서 기반 무한 스크롤 도입으로 대용량 데이터 조회 성능 개선.
+
+## 📂 프로젝트 구조 (Directory Structure)
+`src/main/java/com/...` 
