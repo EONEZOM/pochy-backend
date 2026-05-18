@@ -23,6 +23,9 @@ public class MyCosmeticsPouch extends BaseEntity {
 
     private Integer zIndex;
 
+    private Double size;
+    private Double rotationAngle;
+
     private String name;
     private String brand;
     private String category;

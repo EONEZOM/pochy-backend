@@ -49,6 +49,7 @@ public class PouchCommandService {
             throw new BusinessBaseException(ErrorCode.MY_COSMETIC_OWNER_INVALID);
         }
 
+        System.out.println(itemDto.getZIndex() + " " + itemDto.getYPoint() + " " + itemDto.getXPoint() + " 시바아아아아");
         // 구조에 맞춘 빌더 생성
         return MyCosmeticsPouch.builder()
                 .pouch(pouch)
@@ -62,6 +63,8 @@ public class PouchCommandService {
                 .xPoint(itemDto.getXPoint())
                 .yPoint(itemDto.getYPoint())
                 .zIndex(itemDto.getZIndex() != null ? itemDto.getZIndex() : 0)
+                .size(itemDto.getSize())
+                .rotationAngle(itemDto.getRotationAngle())
                 .build();
     }
 
