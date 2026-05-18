@@ -9,6 +9,7 @@ public class ImageUrlUtil {
     @Value("${aws.cloudfront.domain}")
     private String domain;
 
+    //원본 url 생성
     public String getCdnUrl(String key) {
         //리팩토링하기..
         //null 체크 필요
