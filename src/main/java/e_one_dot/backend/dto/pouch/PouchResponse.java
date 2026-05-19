@@ -51,6 +51,7 @@ public class PouchResponse {
     public static class PouchDetailDto {
         private Long pouchId;
         private String name;
+        private String pouchImageUrl;
         private List<PouchItemDetailDto> cosmetics; // 화장품 리스트
         private List<PouchWappenDetailDto> wappens; // 와펜 리스트
     }

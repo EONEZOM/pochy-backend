@@ -12,6 +12,7 @@ import e_one_dot.backend.repository.MyCosmeticsPouchRepository;
 import e_one_dot.backend.repository.PouchRepository;
 import e_one_dot.backend.repository.WappenPouchRepository;
 import e_one_dot.backend.repository.WappenRepository;
+import e_one_dot.backend.service.image.ImageUrlUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class PouchQueryService {
     private final PouchRepository pouchRepository;
     private final MyCosmeticsPouchRepository myCosmeticsPouchRepository;
     private final WappenPouchRepository wappenPouchRepository;
+    private final ImageUrlUtil imageUrlUtil;
 
     public PouchResponse.PouchDetailDto getPouchDetail(Long pouchId, Member member) {
         // 1. 파우치 존재 확인 및 소유권 검증
@@ -155,6 +157,7 @@ public class PouchQueryService {
         return PouchResponse.PouchDetailDto.builder()
                 .pouchId(pouch.getId())
                 .name(pouch.getName())
+                .pouchImageUrl(imageUrlUtil.getCdnUrl(pouch.getImageUrl()))
                 .cosmetics(cosmeticDtos)
                 .wappens(wappenDtos)
                 .build();
