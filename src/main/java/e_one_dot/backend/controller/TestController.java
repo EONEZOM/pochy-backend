@@ -14,4 +14,10 @@ public class TestController {
         throw new BusinessBaseException(ErrorCode.MEMBER_ALREADY_EXISTS);
         //return ApiResponseDTO.onSuccess("");
     }
+
+    //ALB 헬스체크용
+    @GetMapping("/health")
+    public ApiResponseDTO<String> health() {
+        return ApiResponseDTO.onSuccess("헬스체크 성공");
+    }
 }
