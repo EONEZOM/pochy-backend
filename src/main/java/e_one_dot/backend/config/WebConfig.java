@@ -38,7 +38,8 @@ public class WebConfig implements WebMvcConfigurer {
         configuration.setAllowedOrigins(
                 List.of(
                         "https://pochy.vercel.app",
-                        "http://localhost:3000"
+                        "http://localhost:3000",
+                        "https://api.pochy.shop"
                 )
         );
         configuration.addAllowedMethod("*");
