@@ -46,116 +46,24 @@
 * **성능 최적화**: 커서 기반 무한 스크롤 도입으로 대용량 데이터 조회 성능 개선.
 
 ## 📂 프로젝트 구조 (Directory Structure)
-├─.github
-│  ├─ISSUE_TEMPLATE
-│  └─workflows
-├─.gradle
-│  ├─8.14.4
-│  │  ├─checksums
-│  │  ├─executionHistory
-│  │  ├─expanded
-│  │  ├─fileChanges
-│  │  ├─fileHashes
-│  │  └─vcsMetadata
-│  ├─buildOutputCleanup
-│  └─vcs-1
-├─.idea
-│  ├─dataSources
-│  │  └─c951b8c1-1b98-410f-b4a9-0e0a2058119d
-│  │      └─storage_v2
-│  │          └─_src_
-│  │              └─schema
-│  └─modules
-├─build
-│  ├─classes
-│  │  └─java
-│  │      └─main
-│  │          └─e_one_dot
-│  │              └─backend
-│  │                  ├─apiPayload
-│  │                  │  ├─exception
-│  │                  │  ├─handler
-│  │                  │  └─response
-│  │                  ├─common
-│  │                  │  └─auth
-│  │                  ├─config
-│  │                  ├─controller
-│  │                  ├─domain
-│  │                  │  ├─entity
-│  │                  │  └─enums
-│  │                  ├─dto
-│  │                  │  ├─feed
-│  │                  │  ├─home
-│  │                  │  ├─oauth
-│  │                  │  ├─pouch
-│  │                  │  ├─profile
-│  │                  │  ├─wappen
-│  │                  │  └─wishCosmetics
-│  │                  │      └─customValid
-│  │                  ├─repository
-│  │                  │  └─querydsl
-│  │                  └─service
-│  │                      ├─image
-│  │                      ├─oauth
-│  │                      └─s3
-│  ├─generated
-│  │  ├─querydsl
-│  │  │  └─e_one_dot
-│  │  │      └─backend
-│  │  │          └─domain
-│  │  │              └─entity
-│  │  └─sources
-│  │      └─headers
-│  │          └─java
-│  │              └─main
-│  ├─reports
-│  │  └─problems
-│  ├─resources
-│  │  └─main
-│  └─tmp
-│      └─compileJava
-│          └─compileTransaction
-│              ├─backup-dir
-│              └─stash-dir
-├─gradle
-│  └─wrapper
-├─out
-│  └─production
-│      └─resources
-├─scripts
-└─src
-    ├─main
-    │  ├─java
-    │  │  └─e_one_dot
-    │  │      └─backend
-    │  │          ├─apiPayload
-    │  │          │  ├─exception
-    │  │          │  ├─handler
-    │  │          │  └─response
-    │  │          ├─common
-    │  │          │  └─auth
-    │  │          ├─config
-    │  │          ├─controller
-    │  │          ├─domain
-    │  │          │  ├─entity
-    │  │          │  └─enums
-    │  │          ├─dto
-    │  │          │  ├─feed
-    │  │          │  ├─home
-    │  │          │  ├─oauth
-    │  │          │  ├─pouch
-    │  │          │  ├─profile
-    │  │          │  ├─wappen
-    │  │          │  └─wishCosmetics
-    │  │          │      └─customValid
-    │  │          ├─repository
-    │  │          │  └─querydsl
-    │  │          └─service
-    │  │              ├─image
-    │  │              ├─oauth
-    │  │              └─s3
-    │  └─resources
-    └─test
-        └─java
-            └─e_one_dot
-                └─backend
+src/main/java/e_one_dot/backend
+├── apiPayload        # 공통 예외 처리 및 API 응답 규격 관리
+│   ├── exception     # 커스텀 예외 클래스
+│   ├── handler       # 전역 예외 핸들러
+│   └── response      # 공통 응답 DTO (ApiResponseDTO 등)
+├── common            # 서비스 전반에 사용되는 공통 모듈
+│   └── auth          # SecurityConfig, JWT 인증 및 인가 로직
+├── config            # 외부 라이브러리 설정 (Swagger, QueryDSL 등)
+├── controller        # API 엔드포인트 제어 (REST Controller)
+├── domain            # 도메인 엔티티 및 핵심 데이터 모델
+│   ├── entity        # JPA 엔티티 클래스
+│   └── enums         # 공통 상수 정의 (Enum)
+├── dto               # 계층 간 데이터 전송 객체 (Request/Response)
+│   ├── feed, home, pouch, profile, wappen # 기능별 DTO 그룹
+│   └── wishCosmetics # 위시 화장품 관련 DTO 및 커스텀 검증 로직
+├── repository        # 데이터베이스 접근 계층
+│   └── querydsl      # 복잡한 쿼리 처리를 위한 QueryDSL 인터페이스
+└── service           # 비즈니스 로직 및 트랜잭션 관리
+    ├── image         # 이미지 처리 관련 로직
+    ├── oauth         # 소셜 로그인 연동 서비스
+    └── s3            # AWS S3 파일 업로드 관련 로직
