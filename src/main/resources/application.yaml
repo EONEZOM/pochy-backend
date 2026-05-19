@@ -90,3 +90,6 @@ kakao:
   client-secret: ${KAKAO_CLIENT_SECRET}
   redirect-uri: ${KAKAO_REDIRECT_URI:http://localhost:8080/api/login/oauth2/kakao}
 
+# https로 인식하도록
+server:
+  forward-headers-strategy: framework
