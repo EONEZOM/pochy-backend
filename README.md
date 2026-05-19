@@ -46,6 +46,7 @@
 * **성능 최적화**: 커서 기반 무한 스크롤 도입으로 대용량 데이터 조회 성능 개선.
 
 ## 📂 프로젝트 구조 (Directory Structure)
+```text
 src/main/java/e_one_dot/backend
 ├── apiPayload        # 공통 예외 처리 및 API 응답 규격 관리
 │   ├── exception     # 커스텀 예외 클래스
